@@ -30,7 +30,7 @@ class CocineticaRepository {
         val moshiConverterFactory = MoshiConverterFactory.create(moshi).asLenient()
 
         cocineticaApi = Retrofit.Builder()
-            .baseUrl("https://api.alesismedia.es/API/crud/")
+            .baseUrl("https://api.alesis.es/API/crud/")
             .client(client)
             .addConverterFactory(moshiConverterFactory)
             .build()
