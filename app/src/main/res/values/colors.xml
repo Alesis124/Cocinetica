@@ -2,4 +2,15 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Culinary Material 3 Palette -->
+    <color name="colorPrimary">#D84315</color>
+    <color name="colorPrimaryVariant">#BF360C</color>
+    <color name="colorOnPrimary">#FFFFFF</color>
+    <color name="colorSecondary">#2E7D32</color>
+    <color name="colorSecondaryVariant">#1B5E20</color>
+    <color name="colorOnSecondary">#FFFFFF</color>
+    <color name="colorBackground">#F8F9FA</color>
+    <color name="colorSurface">#FFFFFF</color>
+    <color name="colorOnSurface">#212121</color>
+    <color name="colorOutline">#E0E0E0</color>
 </resources>

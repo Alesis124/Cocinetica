@@ -1,122 +1,136 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:tool="http://schemas.android.com/tools"
-    android:orientation="vertical"
-    android:background="?attr/colorSurface"
-    android:padding="12dp"
     android:layout_margin="6dp"
-    android:gravity="center_horizontal"
-    android:elevation="2dp">
-
+    app:cardCornerRadius="16dp"
+    app:cardElevation="3dp"
+    app:strokeColor="?attr/colorOutline"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="?attr/colorSurface">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="start|top">
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardImgGrid"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <ImageView
+                    android:id="@+id/imgReceta"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Imagen receta"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/sinimagenplato"
+                    tools:src="@drawable/sinimagenplato" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEliminar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_alignParentEnd="true"
+                android:layout_alignParentTop="true"
+                android:layout_margin="4dp"
+                android:backgroundTint="#80000000"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="6dp"
+                app:icon="@android:drawable/ic_menu_delete"
+                app:iconTint="@android:color/white" />
+        </RelativeLayout>
 
         <TextView
             android:id="@+id/txtTitulo"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Receta1"
-            android:textStyle="bold"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Nombre de Receta"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="16sp"
-            android:layout_marginBottom="4dp" />
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnEliminar"
-            style="@style/Widget.Material3.Button.TextButton"
+        <TextView
+            android:id="@+id/txtAutor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Por Autor"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="12sp" />
+
+        <RatingBar
+            android:id="@+id/ratingBar"
+            style="?android:attr/ratingBarStyleSmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="4dp"
-            android:layout_gravity="top|end"
-            android:textColor="?attr/colorError"
-            android:backgroundTint="@android:color/transparent"
-            app:icon="@android:drawable/ic_menu_delete"
-            app:iconTint="?attr/colorError" />
+            android:layout_marginTop="6dp"
+            android:isIndicator="true"
+            android:numStars="5"
+            android:rating="0"
+            android:stepSize="0.5" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/txtGuardar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="6dp"
+                app:icon="@drawable/guardar48vacio"
+                app:iconTint="?attr/colorPrimary" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/txtVer"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Ver"
+                android:textSize="12sp"
+                app:cornerRadius="8dp" />
+        </LinearLayout>
+
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/txtAutor"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Hecho por persona1"
-        android:textStyle="italic"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="14sp"
-        android:layout_marginBottom="8dp" />
-
-    <ImageView
-        android:id="@+id/imgReceta"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
-        android:scaleType="centerCrop"
-        android:clipToOutline="true"
-        android:contentDescription="imagen"
-        android:src="@drawable/sinimagenplato"
-        tool:src="@drawable/sinimagenplato"
-        android:layout_gravity="center" />
-
-    <RatingBar
-        android:id="@+id/ratingBar"
-        style="?android:attr/ratingBarStyleSmall"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:numStars="5"
-        android:stepSize="1.0"
-        android:rating="0"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp" />
-
-    <com.google.android.flexbox.FlexboxLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        app:flexWrap="nowrap"
-        app:flexDirection="row"
-        app:justifyContent="center"
-        app:alignItems="center">
-
-
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/txtGuardar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="0dp"
-            android:minWidth="0dp"
-            android:padding="12dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginBottom="8dp"
-            android:backgroundTint="@android:color/transparent"
-            app:icon="@drawable/guardar48vacio"
-            app:iconTint="?attr/colorPrimary"
-            style="@style/Widget.Material3.Button.TextButton" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/txtVer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Ir"
-            android:textColor="?attr/colorPrimary"
-            android:textSize="12sp"
-            android:minHeight="0dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="6dp"
-            android:layout_marginBottom="8dp"
-            android:backgroundTint="@android:color/transparent"
-            style="@style/Widget.Material3.Button.TextButton"
-            app:cornerRadius="4dp" />
-    </com.google.android.flexbox.FlexboxLayout>
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

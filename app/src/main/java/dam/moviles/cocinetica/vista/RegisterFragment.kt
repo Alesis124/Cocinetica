@@ -69,8 +69,10 @@ class RegisterFragment : Fragment() {
         googleSignInClient = GoogleSignIn.getClient(requireActivity(), gso)
 
         binding.googleSignInButton.setOnClickListener {
-            val signInIntent = googleSignInClient.signInIntent
-            startActivityForResult(signInIntent, RC_SIGN_IN)
+            googleSignInClient.signOut().addOnCompleteListener {
+                val signInIntent = googleSignInClient.signInIntent
+                startActivityForResult(signInIntent, RC_SIGN_IN)
+            }
         }
     }
 
@@ -84,8 +86,8 @@ class RegisterFragment : Fragment() {
                 val account = task.getResult(ApiException::class.java)!!
                 firebaseAuthWithGoogle(account)
             } catch (e: ApiException) {
-                Toast.makeText(context, "Google sign-in falló: ${e.message}", Toast.LENGTH_SHORT).show()
-                // Opcional: Podrías navegar a login o dejar que el usuario reintente
+                Log.e("GoogleSignIn", "Google sign-in falló con código ${e.statusCode}", e)
+                Toast.makeText(context, "Google sign-in falló (Código ${e.statusCode}): ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }

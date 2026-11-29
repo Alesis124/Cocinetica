@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Cocinética</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="default_web_client_id">ntHTfyH3NNggM7xrewPuWBbXmws1.apps.googleusercontent.com</string>
+    <string name="default_web_client_id">480536910348-c6kbcl7d35b8kptgpkdjpsvdr304ltnj.apps.googleusercontent.com</string>
     <string name="atras">Atrás</string>
     <string-array name="unidadMedida">
         <item>g</item>

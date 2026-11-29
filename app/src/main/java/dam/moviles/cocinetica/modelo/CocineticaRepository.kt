@@ -2,13 +2,15 @@ package dam.moviles.cocinetica.modelo
 
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
-import retrofit2.Response
-import retrofit2.Retrofit
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import org.json.JSONObject
+import retrofit2.Response
+import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 
 class CocineticaRepository {
@@ -23,14 +25,35 @@ class CocineticaRepository {
             level = HttpLoggingInterceptor.Level.BODY
         }
 
+        // Interceptor to strip any PHP warnings/HTML output before JSON body starts ({ or [)
+        val phpWarningCleanerInterceptor = Interceptor { chain ->
+            val response = chain.proceed(chain.request())
+            val body = response.body
+            if (body != null) {
+                val rawJson = body.string()
+                val jsonStartIndex = rawJson.indexOfFirst { it == '{' || it == '[' }
+                val cleanedJson = if (jsonStartIndex != -1) {
+                    rawJson.substring(jsonStartIndex)
+                } else {
+                    rawJson
+                }
+                val contentType = body.contentType()
+                val newBody = cleanedJson.toResponseBody(contentType)
+                response.newBuilder().body(newBody).build()
+            } else {
+                response
+            }
+        }
+
         val client = OkHttpClient.Builder()
             .addInterceptor(logging)
+            .addInterceptor(phpWarningCleanerInterceptor)
             .build()
 
         val moshiConverterFactory = MoshiConverterFactory.create(moshi).asLenient()
 
         cocineticaApi = Retrofit.Builder()
-            .baseUrl("https://api.alesis.es/API/crud/")
+            .baseUrl("https://api.alesis.es/API/")
             .client(client)
             .addConverterFactory(moshiConverterFactory)
             .build()

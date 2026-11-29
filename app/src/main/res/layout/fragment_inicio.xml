@@ -4,7 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mainLayout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/colorBackground">
 
 
     <LinearLayout
@@ -12,38 +13,47 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <RelativeLayout
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="12dp">
+            app:cardBackgroundColor="?attr/colorSurface"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
 
-            <TextView
-                android:id="@+id/homeTitle"
-                android:layout_width="wrap_content"
+            <RelativeLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:padding="8dp"
-                android:text="Home"
-                android:textStyle="italic" />
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp">
 
-            <ImageButton
-                android:id="@+id/btnGrid"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_marginTop="38dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:tint="?attr/colorControlNormal"
-                android:contentDescription="Cambiar vista"
-                android:src="@android:drawable/ic_dialog_dialer"
-                tools:ignore="UseAppTint" />
-        </RelativeLayout>
+                <TextView
+                    android:id="@+id/homeTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:text="Recetas"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/btnGrid"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Cambiar vista"
+                    android:src="@android:drawable/ic_dialog_dialer"
+                    app:tint="?attr/colorPrimary" />
+            </RelativeLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerViewRecetas"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginBottom="53dp"
+            android:layout_marginBottom="56dp"
             android:layout_weight="1"
             android:clipToPadding="false"
             android:padding="8dp"
@@ -60,16 +70,17 @@
         android:layout_marginEnd="16dp"
         android:contentDescription="Agregar receta"
         android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="#70B657"
+        app:backgroundTint="?attr/colorPrimary"
         app:tint="@android:color/white" />
 
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="64dp"
         android:layout_gravity="bottom"
-        app:itemTextColor="#D1DB5E"
+        app:itemIconTint="?attr/colorPrimary"
+        app:itemTextColor="?attr/colorPrimary"
         app:menu="@menu/menu_bajo" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
