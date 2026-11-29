@@ -53,9 +53,6 @@ class CuentaViewModel : ViewModel() {
 
 
 
-                cargarMisRecetas(usuario.id_usuario)
-
-
                 cargarRecetasGuardadas(usuario.id_usuario)
 
 

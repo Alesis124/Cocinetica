@@ -80,4 +80,20 @@
     <string name="hint_comentario">Escribe tu comentario…</string>
     <string name="publicar_comentario">Publicar comentario</string>
     <string name="comentarios_comunidad">Comentarios de la comunidad</string>
+
+    <!-- Orden / filtros del inicio -->
+    <string name="orden_por">Ordenar por</string>
+    <string name="filtro_destacadas">Destacadas</string>
+    <string name="filtro_recientes">Recientes</string>
+    <string name="filtro_antiguas">Antiguas</string>
+    <string name="badge_nueva">NUEVA</string>
+
+    <!-- Carga y estados vacíos -->
+    <string name="cargando_receta">Preparando la receta…</string>
+    <string name="error_cargar_receta">No se ha podido cargar la receta</string>
+    <string name="sin_comentarios_receta">Aún no hay comentarios. ¡Sé el primero en opinar!</string>
+    <string name="vacio_inicio_titulo">Todavía no hay recetas</string>
+    <string name="vacio_inicio_mensaje">Sube la primera con el botón +</string>
+    <string name="vacio_guardados_titulo">Aún no has guardado nada</string>
+    <string name="vacio_guardados_mensaje">Toca el marcador de una receta para tenerla siempre a mano</string>
 </resources>

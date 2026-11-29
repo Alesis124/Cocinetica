@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.navigation.NavigationBarView
 import com.google.firebase.auth.FirebaseAuth
 import dam.moviles.cocinetica.R
@@ -35,6 +36,17 @@ class InicioFragment : Fragment() {
     private var idUsuarioActual: Int? = null
     private val repository = CocineticaRepository()
 
+    private var recetasOriginales: List<Receta> = emptyList()
+    private var ordenActual = ORDEN_RECIENTES
+    private var animarProximaCarga = true
+
+    companion object {
+        private const val ORDEN_RECIENTES = 0
+        private const val ORDEN_DESTACADAS = 1
+        private const val ORDEN_ANTIGUAS = 2
+        private const val CUANTAS_NUEVAS = 3
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -48,7 +60,6 @@ class InicioFragment : Fragment() {
 
         inicializarViewModel()
         inicializarBotones()
-        cargarDatosCompletos()
     }
 
     override fun onResume() {
@@ -111,7 +122,8 @@ class InicioFragment : Fragment() {
                 recetasGuardadas.clear()
                 recetasGuardadas.addAll(guardadas.map { it.id_receta })
 
-                val recetas = repository.consultaTodasRecetas()
+                recetasOriginales = repository.consultaTodasRecetas()
+                val recetas = ordenar(recetasOriginales)
 
                 recetaAdapter = RecetaAdapter(
                     recetas.toMutableList(),
@@ -126,7 +138,8 @@ class InicioFragment : Fragment() {
                     onVerClick = { receta ->
                         lifecycleScope.launch {
                             try {
-                                val recetaActualizada = repository.consultaRecetaPorId(receta.id_receta)
+                                // Se navega al instante: la pantalla de detalle ya muestra su propia carga
+                                val recetaActualizada = receta
                                 val action = InicioFragmentDirections.actionInicioFragmentToVerRecetaFragment(recetaActualizada.id_receta, "inicio")
                                 findNavController().navigate(action)
                             } catch (e: Exception) {
@@ -148,14 +161,45 @@ class InicioFragment : Fragment() {
 
                 )
 
+                recetaAdapter.idsNuevos = calcularNuevas(recetasOriginales)
                 binding.recyclerViewRecetas.adapter = recetaAdapter
                 actualizarLayoutSegunVista()
+                binding.layoutVacio.visibility = if (recetasOriginales.isEmpty()) View.VISIBLE else View.GONE
+                if (animarProximaCarga) {
+                    binding.recyclerViewRecetas.scheduleLayoutAnimation()
+                    animarProximaCarga = false
+                }
 
             } catch (e: Exception) {
                 Log.e("InicioFragment", "Error al cargar datos: ${e.message}")
                 Toast.makeText(requireContext(), "Error al cargar recetas", Toast.LENGTH_LONG).show()
+            } finally {
+                binding.swipeRefresh.isRefreshing = false
             }
         }
+    }
+
+    /** Destacadas = mejor valoradas. Recientes/antiguas = por orden de subida (id de receta). */
+    private fun ordenar(lista: List<Receta>): List<Receta> = when (ordenActual) {
+        ORDEN_DESTACADAS -> lista.sortedWith(
+            compareByDescending<Receta> { it.valoracion.toFloatOrNull() ?: 0f }
+                .thenByDescending { it.id_receta }
+        )
+        ORDEN_ANTIGUAS -> lista.sortedBy { it.id_receta }
+        else -> lista.sortedByDescending { it.id_receta }
+    }
+
+    /** Las últimas recetas subidas se marcan como NUEVA. */
+    private fun calcularNuevas(lista: List<Receta>): Set<Int> =
+        lista.map { it.id_receta }.sortedDescending().take(CUANTAS_NUEVAS).toSet()
+
+    private fun cambiarOrden(nuevo: Int) {
+        if (ordenActual == nuevo) return
+        ordenActual = nuevo
+        if (!::recetaAdapter.isInitialized) return
+        recetaAdapter.actualizarRecetas(ordenar(recetasOriginales))
+        binding.recyclerViewRecetas.scrollToPosition(0)
+        binding.recyclerViewRecetas.scheduleLayoutAnimation()
     }
 
     private fun onGuardarClick(receta: Receta, estaGuardada: Boolean) {
@@ -184,6 +228,23 @@ class InicioFragment : Fragment() {
     }
 
     private fun inicializarBotones() {
+        binding.chipRecientes.setOnCheckedChangeListener { _, marcado -> if (marcado) cambiarOrden(ORDEN_RECIENTES) }
+        binding.chipDestacadas.setOnCheckedChangeListener { _, marcado -> if (marcado) cambiarOrden(ORDEN_DESTACADAS) }
+        binding.chipAntiguas.setOnCheckedChangeListener { _, marcado -> if (marcado) cambiarOrden(ORDEN_ANTIGUAS) }
+
+        binding.swipeRefresh.setColorSchemeResources(R.color.colorPrimary)
+        binding.swipeRefresh.setProgressBackgroundColorSchemeResource(R.color.card_surface)
+        binding.swipeRefresh.setOnRefreshListener {
+            animarProximaCarga = true
+            cargarDatosCompletos()
+        }
+
+        binding.recyclerViewRecetas.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy > 8) binding.fabAgregar.hide() else if (dy < -8) binding.fabAgregar.show()
+            }
+        })
+
         binding.fabAgregar.setOnClickListener {
             findNavController().navigate(R.id.action_inicioFragment_to_creaRecetaFragment)
         }

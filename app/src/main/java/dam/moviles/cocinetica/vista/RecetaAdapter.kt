@@ -22,6 +22,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import android.graphics.BitmapFactory
 import android.util.Base64
+import android.view.animation.AnimationUtils
+import com.bumptech.glide.Glide
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 
@@ -38,6 +40,9 @@ class RecetaAdapter(
 
     private val repository = CocineticaRepository()
     var idUsuarioActual = 0
+
+    /** ids de las recetas que se muestran con la insignia NUEVA */
+    var idsNuevos: Set<Int> = emptySet()
 
     fun actualizarRecetas(nuevasRecetas: List<Receta>) {
         this.recetas = nuevasRecetas.toMutableList()
@@ -107,15 +112,34 @@ class RecetaAdapter(
             txtAutor.text = "Autor: $nombreAutor"
             txtTitulo.text = receta.nombre
             ratingBar.rating = receta.valoracion.toFloat()
+            // Glide decodifica y redimensiona en segundo plano (antes se decodificaba en el hilo principal)
             if (!receta.imagen.isNullOrEmpty()) {
-                val bitmap = base64ToBitmap(receta.imagen)
-                bitmap?.let {
-                    imagenReceta.setImageBitmap(it)
-                } ?: run {
-                    imagenReceta.setImageResource(R.drawable.sinimagenplato) // Imagen por defecto si hay error
+                val bytes = try {
+                    Base64.decode(receta.imagen, Base64.DEFAULT)
+                } catch (e: Exception) {
+                    null
                 }
+                Glide.with(imagenReceta)
+                    .load(bytes)
+                    .centerCrop()
+                    .placeholder(R.drawable.sinimagenplato)
+                    .error(R.drawable.sinimagenplato)
+                    .into(imagenReceta)
             } else {
-                imagenReceta.setImageResource(R.drawable.sinimagenplato) // Imagen por defecto si no hay Base64
+                Glide.with(imagenReceta).clear(imagenReceta)
+                imagenReceta.setImageResource(R.drawable.sinimagenplato)
+            }
+
+            // Insignia NUEVA con un latido suave
+            val badgeNuevo = itemView.findViewById<TextView>(R.id.badgeNuevo)
+            if (badgeNuevo != null) {
+                if (idsNuevos.contains(receta.id_receta)) {
+                    badgeNuevo.visibility = View.VISIBLE
+                    badgeNuevo.startAnimation(AnimationUtils.loadAnimation(itemView.context, R.anim.pulse))
+                } else {
+                    badgeNuevo.clearAnimation()
+                    badgeNuevo.visibility = View.GONE
+                }
             }
 
             // Estado inicial del botón guardar (icono + texto)

@@ -17,7 +17,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dam.moviles.cocinetica.R
 import dam.moviles.cocinetica.databinding.FragmentVerRecetaBinding
 import dam.moviles.cocinetica.modelo.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class VerRecetaFragment : Fragment() {
 
@@ -42,58 +46,98 @@ class VerRecetaFragment : Fragment() {
         return binding.root
     }
 
-    private fun cargarDatos() {
+    private fun mostrarCargando(mostrar: Boolean) {
+        val capa = binding.layoutCargando
+        if (mostrar) {
+            capa.animate().cancel()
+            capa.alpha = 1f
+            capa.visibility = View.VISIBLE
+            binding.progresoCarga.visibility = View.VISIBLE
+            binding.txtCargando.setText(R.string.cargando_receta)
+        } else {
+            capa.animate().alpha(0f).setDuration(280).withEndAction { capa.visibility = View.GONE }.start()
+        }
+    }
+
+    private fun mostrarErrorCarga() {
+        binding.progresoCarga.visibility = View.GONE
+        binding.txtCargando.setText(R.string.error_cargar_receta)
+    }
+
+    private class DatosReceta(
+        val receta: Receta,
+        val valoraciones: List<Valoracion>,
+        val guardadas: List<Receta>,
+        val contiene: List<Contiene>,
+        val ingredientes: List<Ingrediente>,
+        val unidades: List<UM>,
+        val pasos: List<Paso>
+    )
+
+    private fun cargarDatos(conOverlay: Boolean = true) {
+        if (conOverlay) mostrarCargando(true)
         lifecycleScope.launch {
             try {
                 val email = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: return@launch
                 val usuario = repository.consultaUsuarioPorCorreo(email)
                 idUsuarioActual = usuario.id_usuario
 
-                val receta = repository.consultaRecetaPorId(idReceta)
+                // Los comentarios se cargan en paralelo con el resto de la receta
+                cargarComentarios()
+
+                // Antes: ~10 peticiones una detrás de otra (el tiempo era la SUMA).
+                // Ahora salen todas a la vez (el tiempo es el de la más lenta).
+                val datos = coroutineScope {
+                    val receta = async { repository.consultaRecetaPorId(idReceta) }
+                    val valoraciones = async { repository.leerValoraciones() }
+                    val guardadas = async { repository.obtenerRecetasGuardadas(idUsuarioActual) }
+                    val contiene = async { repository.obtenerContienePorReceta(idReceta) }
+                    val ingredientes = async { repository.obtenerIngredientes() }
+                    val unidades = async { repository.obtenerUM() }
+                    val pasos = async { repository.obtenerPasosPorReceta(idReceta) }
+                    DatosReceta(
+                        receta.await(), valoraciones.await(), guardadas.await(),
+                        contiene.await(), ingredientes.await(), unidades.await(), pasos.await()
+                    )
+                }
+
+                val receta = datos.receta
                 binding.txtNombreReceta.text = receta.nombre
                 binding.descripcionReceta.text = "Hecho por ${receta.usuario}"
                 binding.tiempotxt.text = "${receta.duracion} minutos"
                 binding.ratingBar.rating = receta.valoracion.toFloat()
 
-
-                if (!receta.imagen.isNullOrEmpty()) {
-                    val bitmap = base64ToBitmap(receta.imagen)
-                    bitmap?.let {
-                        binding.imagenReceta.setImageBitmap(it)
-                    } ?: run {
-                        binding.imagenReceta.setImageResource(R.drawable.sinimagenplato)
-                    }
+                // La imagen (base64) se decodifica fuera del hilo principal
+                val bitmap = if (!receta.imagen.isNullOrEmpty()) {
+                    withContext(Dispatchers.Default) { base64ToBitmap(receta.imagen) }
+                } else null
+                if (bitmap != null) {
+                    binding.imagenReceta.setImageBitmap(bitmap)
                 } else {
                     binding.imagenReceta.setImageResource(R.drawable.sinimagenplato)
                 }
 
-                val valoracionUsuario = repository
-                    .leerValoraciones()
+                val valoracionUsuario = datos.valoraciones
                     .firstOrNull { it.id_usuario == idUsuarioActual && it.id_receta == idReceta }
-
                 binding.ratingBarUsuario.rating = valoracionUsuario?.valoracion?.toFloat() ?: 0f
 
-                val recetasGuardadas = repository.obtenerRecetasGuardadas(idUsuarioActual)
-                recetaGuardada = recetasGuardadas.any { it.id_receta == idReceta }
+                recetaGuardada = datos.guardadas.any { it.id_receta == idReceta }
                 actualizarTextoBoton()
 
-                val contieneList = repository.obtenerContienePorReceta(idReceta)
-                val todosIngredientes = repository.obtenerIngredientes()
-                val ingredienteList = todosIngredientes.filter { ingrediente ->
-                    contieneList.any { contiene -> contiene.id_ingrediente == ingrediente.id_ingrediente }
+                val ingredienteList = datos.ingredientes.filter { ingrediente ->
+                    datos.contiene.any { contiene -> contiene.id_ingrediente == ingrediente.id_ingrediente }
                 }
-                val unidadMedidaList = repository.obtenerUM()
                 binding.reciclerIngrdientes.layoutManager = LinearLayoutManager(requireContext())
-                binding.reciclerIngrdientes.adapter = IngredienteAdapter(contieneList, ingredienteList, unidadMedidaList)
+                binding.reciclerIngrdientes.adapter = IngredienteAdapter(datos.contiene, ingredienteList, datos.unidades)
 
-                val pasosList = repository.obtenerPasosPorReceta(idReceta)
                 binding.reciclerPasos.layoutManager = LinearLayoutManager(requireContext())
-                binding.reciclerPasos.adapter = PasoAdapter(pasosList)
+                binding.reciclerPasos.adapter = PasoAdapter(datos.pasos)
 
-                cargarComentarios()
                 habilitarInteraccion(true)
+                if (conOverlay) mostrarCargando(false)
 
             } catch (e: Exception) {
+                mostrarErrorCarga()
                 Toast.makeText(requireContext(), "Error al cargar la receta: ${e.message}", Toast.LENGTH_LONG).show()
                 e.printStackTrace()
             }
@@ -113,16 +157,15 @@ class VerRecetaFragment : Fragment() {
     private fun cargarComentarios() {
         lifecycleScope.launch {
             try {
-                val comentariosList = repository.obtenerComentariosPorReceta(idReceta)
-                val valoracionesMap: Map<Int, Int> = repository.obtenerValoracionesComentarios(idReceta)
-                val usuariosList = repository.obtenerUsuarios()
+                val (comentariosList, valoracionesMap, usuariosList) = coroutineScope {
+                    val c = async { repository.obtenerComentariosPorReceta(idReceta) }
+                    val v = async { repository.obtenerValoracionesComentarios(idReceta) }
+                    val u = async { repository.obtenerUsuarios() }
+                    Triple(c.await(), v.await(), u.await())
+                }
                 val usuariosMap = usuariosList.associateBy({ it.id_usuario }, { it.usuario })
 
-
-
-                if (comentariosList.isEmpty()) {
-                    Toast.makeText(requireContext(), "Sin comentarios", Toast.LENGTH_SHORT).show()
-                }
+                binding.txtSinComentarios.visibility = if (comentariosList.isEmpty()) View.VISIBLE else View.GONE
 
                 binding.recyclerComentarios.layoutManager = LinearLayoutManager(requireContext())
                 binding.recyclerComentarios.adapter = ComentariosAdapter(
@@ -167,7 +210,7 @@ class VerRecetaFragment : Fragment() {
                 val response = repository.eliminarComentario(idComentario)
                 if (response.isSuccessful && response.body()?.error == null) {
                     Toast.makeText(requireContext(), "Comentario eliminado", Toast.LENGTH_SHORT).show()
-                    cargarDatos()
+                    cargarDatos(false)
                 } else {
                     Toast.makeText(requireContext(), "Error al eliminar", Toast.LENGTH_SHORT).show()
                 }
@@ -250,7 +293,7 @@ class VerRecetaFragment : Fragment() {
 
                         binding.editTextComentario.setText("")
                         binding.ratingBarUsuario.rating = 0f
-                        cargarDatos()
+                        cargarDatos(false)
                     } else {
                         Toast.makeText(context, "Error al comentar", Toast.LENGTH_SHORT).show()
                     }
@@ -313,7 +356,6 @@ class VerRecetaFragment : Fragment() {
 
     private fun habilitarInteraccion(habilitar: Boolean) {
         binding.btnGuardar.isEnabled = habilitar
-        binding.btnVolver.isEnabled = habilitar
         binding.btnValorar.isEnabled = habilitar
         binding.ratingBarUsuario.isEnabled = habilitar
         binding.editTextComentario.isEnabled = habilitar

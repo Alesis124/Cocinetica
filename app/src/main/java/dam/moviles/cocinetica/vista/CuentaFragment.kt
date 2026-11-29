@@ -58,6 +58,7 @@ class CuentaFragment : Fragment() {
 
         binding.bottomNav.selectedItemId = R.id.nav_profile
         configurarTabs()
+        configurarRefresco()
         actualizoCurrentTabTag(args.tabSelect)
         inicializarBotones()
         observarViewModel()
@@ -195,6 +196,30 @@ class CuentaFragment : Fragment() {
         })
 
         seleccionarTab(currentTabTag)
+    }
+
+    private fun configurarRefresco() {
+        val refresco = binding.swipeRefreshCuenta
+        refresco.setColorSchemeResources(R.color.colorPrimary)
+        refresco.setProgressBackgroundColorSchemeResource(R.color.card_surface)
+
+        // El gesto debe respetar la lista que se esté viendo (si no, refrescaría a mitad de scroll)
+        refresco.setOnChildScrollUpCallback { _, _ ->
+            val lista = if (currentTabTag == "comentarios") binding.misComentarios else binding.misRecetas
+            lista.canScrollVertically(-1)
+        }
+
+        refresco.setOnRefreshListener {
+            cuentaViewModel.cargarUsuarioYContenido()
+            // Red de seguridad: si la carga falla, el indicador no se queda colgado
+            refresco.postDelayed({ refresco.isRefreshing = false }, 10000)
+        }
+
+        // La carga termina cuando llegan las valoraciones (último paso del ViewModel)
+        cuentaViewModel.valoraciones.observe(viewLifecycleOwner) {
+            refresco.isRefreshing = false
+            binding.misRecetas.scheduleLayoutAnimation()
+        }
     }
 
     private fun seleccionarTab(tag: String) {

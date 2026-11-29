@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/colorBackground"
-    android:fillViewport="true"
     tools:context=".vista.VerRecetaFragment">
 
-    <LinearLayout
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
@@ -27,15 +31,6 @@
                 android:src="@drawable/platosinimagen2"
                 tools:src="@tools:sample/backgrounds/scenic" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnVolver"
-                style="@style/Widget.Cocinetica.IconButton.Tonal"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_gravity="top|start"
-                android:layout_margin="12dp"
-                android:contentDescription="@string/volver"
-                app:icon="@drawable/ic_arrow_back" />
         </FrameLayout>
 
         <!-- Hoja de contenido que se solapa con la foto -->
@@ -277,6 +272,15 @@
                     android:textAppearance="@style/TextAppearance.Cocinetica.Section"
                     tools:targetApi="p" />
 
+                <TextView
+                    android:id="@+id/txtSinComentarios"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/sin_comentarios_receta"
+                    android:textAppearance="@style/TextAppearance.Cocinetica.Caption"
+                    android:visibility="gone" />
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerComentarios"
                     android:layout_width="match_parent"
@@ -286,4 +290,51 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+
+    <!-- Pantalla de carga: se desvanece cuando la receta está lista -->
+    <FrameLayout
+        android:id="@+id/layoutCargando"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/colorBackground"
+        android:clickable="true"
+        android:focusable="true">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progresoCarga"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                app:indicatorColor="?attr/colorPrimary" />
+
+            <TextView
+                android:id="@+id/txtCargando"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/cargando_receta"
+                android:textAppearance="@style/TextAppearance.Cocinetica.Section" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Flecha de volver: fija, siempre visible aunque se haga scroll -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVolver"
+        style="@style/Widget.Cocinetica.IconButton.Tonal"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|start"
+        android:layout_margin="12dp"
+        android:contentDescription="@string/volver"
+        app:icon="@drawable/ic_arrow_back"
+        app:strokeColor="@color/colorOutlineVariant"
+        app:strokeWidth="1dp" />
+</FrameLayout>

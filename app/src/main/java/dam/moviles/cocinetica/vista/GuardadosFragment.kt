@@ -70,6 +70,9 @@ class GuardadosFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.swipeRefreshGuardados.setColorSchemeResources(R.color.colorPrimary)
+        binding.swipeRefreshGuardados.setProgressBackgroundColorSchemeResource(R.color.card_surface)
+        binding.swipeRefreshGuardados.setOnRefreshListener { cargarDatosGuardados() }
         cargarDatosGuardados()
     }
 
@@ -101,7 +104,7 @@ class GuardadosFragment : Fragment() {
                     onVerClick = { receta ->
                         lifecycleScope.launch {
                             try {
-                                val recetaActualizada = repository.consultaRecetaPorId(receta.id_receta)
+                                val recetaActualizada = receta
 
                                 // Navegación desde GuardadosFragment, no InicioFragment
                                 val action = GuardadosFragmentDirections
@@ -127,10 +130,14 @@ class GuardadosFragment : Fragment() {
 
                 binding.recyclerViewGuardados.adapter = recetaAdapter
                 actualizarLayoutSegunVista()
+                binding.layoutVacio.visibility = if (recetas.isEmpty()) View.VISIBLE else View.GONE
+                binding.recyclerViewGuardados.scheduleLayoutAnimation()
 
             } catch (e: Exception) {
                 Log.e("GuardadosFragment", "Error al cargar guardados: ${e.message}")
                 Toast.makeText(requireContext(), "Error al cargar recetas guardadas", Toast.LENGTH_LONG).show()
+            } finally {
+                binding.swipeRefreshGuardados.isRefreshing = false
             }
         }
     }

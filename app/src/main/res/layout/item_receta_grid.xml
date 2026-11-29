@@ -6,7 +6,8 @@
     android:layout_height="wrap_content"
     android:layout_margin="6dp"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    android:stateListAnimator="@animator/card_press">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,6 +28,24 @@
                 android:src="@drawable/sinimagenplato"
                 app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Cocinetica.TopRounded"
                 tools:src="@drawable/sinimagenplato" />
+
+            <TextView
+                android:id="@+id/badgeNuevo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="10dp"
+                android:background="@drawable/bg_badge_nueva"
+                android:letterSpacing="0.08"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
+                android:text="@string/badge_nueva"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEliminar"
