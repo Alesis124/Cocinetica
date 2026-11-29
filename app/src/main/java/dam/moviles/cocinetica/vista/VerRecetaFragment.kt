@@ -306,6 +306,9 @@ class VerRecetaFragment : Fragment() {
 
     private fun actualizarTextoBoton() {
         binding.btnGuardar.text = if (recetaGuardada) "Quitar de guardados" else "Guardar"
+        binding.btnGuardar.setIconResource(
+            if (recetaGuardada) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark_outline
+        )
     }
 
     private fun habilitarInteraccion(habilitar: Boolean) {

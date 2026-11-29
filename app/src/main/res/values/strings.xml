@@ -9,4 +9,75 @@
         <item>ml</item>
         <item>L</item>
     </string-array>
+
+    <!-- Navegación inferior -->
+    <string name="menu_inicio">Inicio</string>
+    <string name="menu_buscar">Buscar</string>
+    <string name="menu_guardados">Guardados</string>
+    <string name="menu_cuenta">Mi cuenta</string>
+
+    <!-- Cabeceras -->
+    <string name="titulo_recetas">Recetas</string>
+    <string name="subtitulo_inicio">Descubre qué cocinar hoy</string>
+    <string name="titulo_guardadas">Guardadas</string>
+    <string name="subtitulo_guardadas">Tu recetario personal</string>
+    <string name="titulo_buscar">Buscar</string>
+    <string name="titulo_resultados">Resultados</string>
+    <string name="subtitulo_buscar">Por nombre de receta o ingrediente</string>
+    <string name="titulo_cuenta">Mi cuenta</string>
+
+    <!-- Acciones y descripciones de accesibilidad -->
+    <string name="agregar_receta">Agregar receta</string>
+    <string name="cambiar_vista">Cambiar vista</string>
+    <string name="cambiar_a_lista">Cambiar a vista de lista</string>
+    <string name="cambiar_a_cuadricula">Cambiar a vista de cuadrícula</string>
+    <string name="guardar_receta">Guardar receta</string>
+    <string name="quitar_guardado">Quitar de guardados</string>
+    <string name="eliminar_receta">Eliminar receta</string>
+    <string name="ver">Ver</string>
+    <string name="ver_receta">Ver receta</string>
+    <string name="imagen_receta">Imagen de la receta</string>
+    <string name="volver">Volver</string>
+    <string name="ayuda">Ayuda</string>
+    <string name="foto_perfil">Foto de perfil</string>
+    <string name="logo_cocinetica">Logotipo de Cocinética</string>
+
+    <!-- Búsqueda -->
+    <string name="hint_busqueda">Receta o ingrediente</string>
+    <string name="buscar">Buscar</string>
+    <string name="historial_titulo">Búsquedas recientes</string>
+    <string name="borrar_historial">Borrar</string>
+    <string name="eliminar_busqueda">Eliminar búsqueda: %1$s</string>
+
+    <!-- Cuenta -->
+    <string name="editar_perfil">Editar perfil</string>
+    <string name="nombre_usuario_placeholder">Nombre de usuario</string>
+    <string name="descripcion_usuario_placeholder">Descripción del usuario</string>
+    <string name="tab_recetas">Mis recetas</string>
+    <string name="tab_comentarios">Mis comentarios</string>
+    <string name="sin_recetas">Aún no has creado ninguna receta</string>
+    <string name="sin_comentarios">Aún no has escrito comentarios</string>
+
+    <!-- Login -->
+    <string name="app_slogan">Tu recetario inteligente</string>
+    <string name="correo">Correo electrónico</string>
+    <string name="contrasena">Contraseña</string>
+    <string name="recordar_sesion">Recordar sesión</string>
+    <string name="olvidaste_contrasena">¿Olvidaste tu contraseña?</string>
+    <string name="iniciar_sesion">Iniciar sesión</string>
+    <string name="crear_cuenta">Crear cuenta nueva</string>
+    <string name="o_continua_con">o continúa con</string>
+
+    <!-- Detalle de receta -->
+    <string name="nombre_receta_placeholder">Nombre de la receta</string>
+    <string name="autor_placeholder">Por autor</string>
+    <string name="tiempo_preparacion">Tiempo de preparación</string>
+    <string name="tiempo_placeholder">30 minutos</string>
+    <string name="ingredientes">Ingredientes</string>
+    <string name="pasos_preparacion">Pasos de preparación</string>
+    <string name="valora_receta">Valora esta receta</string>
+    <string name="enviar_valoracion">Enviar valoración</string>
+    <string name="hint_comentario">Escribe tu comentario…</string>
+    <string name="publicar_comentario">Publicar comentario</string>
+    <string name="comentarios_comunidad">Comentarios de la comunidad</string>
 </resources>

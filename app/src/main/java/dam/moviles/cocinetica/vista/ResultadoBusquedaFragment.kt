@@ -138,12 +138,14 @@ class ResultadoBusquedaFragment : Fragment() {
 
     private fun actualizarLayoutSegunVista() {
         if (enVistaGrid) {
-            val spanCount = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 6 else 3
+            val spanCount = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 4 else 2
             binding.recyclerViewBusqueda.layoutManager = GridLayoutManager(requireContext(), spanCount)
-            binding.btnBusquedaGrid.setImageResource(R.drawable.menu) // Icono para grid, cámbialo si quieres otro
+            binding.btnBusquedaGrid.setImageResource(R.drawable.ic_view_list)
+            binding.btnBusquedaGrid.contentDescription = getString(R.string.cambiar_a_lista)
         } else {
             binding.recyclerViewBusqueda.layoutManager = LinearLayoutManager(requireContext())
-            binding.btnBusquedaGrid.setImageResource(android.R.drawable.ic_dialog_dialer) // Icono para lista
+            binding.btnBusquedaGrid.setImageResource(R.drawable.ic_view_grid)
+            binding.btnBusquedaGrid.contentDescription = getString(R.string.cambiar_a_cuadricula)
         }
 
         if (::recetaAdapter.isInitialized) {

@@ -8,59 +8,62 @@
     android:background="@color/colorBackground"
     android:orientation="vertical">
 
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardBackgroundColor="?attr/colorSurface"
-        app:cardElevation="2dp"
-        app:strokeWidth="0dp">
-
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp">
-
-            <TextView
-                android:id="@+id/busquedaTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:text="Resultados de Búsqueda"
-                android:textColor="?attr/colorPrimary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <ImageButton
-                android:id="@+id/btnBusquedaGrid"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Cambiar vista"
-                android:src="@android:drawable/ic_dialog_dialer"
-                app:tint="?attr/colorPrimary" />
-        </RelativeLayout>
-    </com.google.android.material.card.MaterialCardView>
-
+    <!-- Cabecera -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
 
-        <com.google.android.material.textfield.TextInputLayout
+        <TextView
+            android:id="@+id/busquedaTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Buscar recetas o ingredientes"
-            app:startIconDrawable="@android:drawable/ic_menu_search">
+            android:accessibilityHeading="true"
+            android:text="@string/titulo_resultados"
+            android:textAppearance="@style/TextAppearance.Cocinetica.Headline"
+            tools:targetApi="p" />
+
+        <ImageButton
+            android:id="@+id/btnBusquedaGrid"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cambiar_vista"
+            android:src="@drawable/ic_view_grid"
+            app:tint="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <!-- Campo de búsqueda -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="8dp">
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Cocinetica.TextInput.Pill"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/hint_busqueda"
+            app:endIconMode="clear_text"
+            app:startIconDrawable="@drawable/ic_search">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etBusquedaResultado"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -68,10 +71,9 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBuscarResultado"
             android:layout_width="wrap_content"
-            android:layout_height="54dp"
+            android:layout_height="56dp"
             android:layout_marginStart="8dp"
-            android:text="Buscar"
-            app:cornerRadius="12dp" />
+            android:text="@string/buscar" />
     </LinearLayout>
 
     <FrameLayout
@@ -84,7 +86,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:padding="8dp"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="96dp"
             android:scrollbars="vertical" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -92,21 +97,16 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp"
-            android:contentDescription="Agregar receta"
-            android:src="@android:drawable/ic_input_add"
+            android:layout_margin="16dp"
+            android:contentDescription="@string/agregar_receta"
+            android:src="@drawable/ic_add"
             app:backgroundTint="?attr/colorPrimary"
-            app:tint="@android:color/white" />
+            app:tint="?attr/colorOnPrimary" />
     </FrameLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavBusqueda"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_gravity="bottom"
-        app:itemIconTint="?attr/colorPrimary"
-        app:itemTextColor="?attr/colorPrimary"
+        android:layout_height="wrap_content"
         app:menu="@menu/menu_bajo" />
-
 </LinearLayout>

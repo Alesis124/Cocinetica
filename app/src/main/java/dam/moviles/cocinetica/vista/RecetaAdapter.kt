@@ -186,7 +186,10 @@ class RecetaAdapter(
         private fun actualizarBotonGuardar(btn: MaterialButton, estaGuardada: Boolean) {
             btn.icon = ContextCompat.getDrawable(
                 btn.context,
-                if (estaGuardada) R.drawable.guardar48llevo else R.drawable.guardar48vacio
+                if (estaGuardada) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark_outline
+            )
+            btn.contentDescription = btn.context.getString(
+                if (estaGuardada) R.string.quitar_guardado else R.string.guardar_receta
             )
         }
     }

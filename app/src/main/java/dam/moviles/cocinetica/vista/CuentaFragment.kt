@@ -21,6 +21,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.navigation.NavigationBarView
+import com.google.android.material.tabs.TabLayout
 import dam.moviles.cocinetica.R
 import dam.moviles.cocinetica.databinding.FragmentCuentaBinding
 import dam.moviles.cocinetica.modelo.CocineticaRepository
@@ -68,7 +69,7 @@ class CuentaFragment : Fragment() {
     override fun onResume() {
         super.onResume()
 
-        binding.navegadorRecetasCometarios.setCurrentTabByTag(currentTabTag)
+        seleccionarTab(currentTabTag)
 
         if (shouldReloadOnResume) {
             cuentaViewModel.usuario.value?.let { usuario ->
@@ -183,24 +184,29 @@ class CuentaFragment : Fragment() {
     }
 
     private fun configurarTabs() {
-        val tabHost = binding.navegadorRecetasCometarios
-        tabHost.setup()
+        binding.tabsCuenta.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                currentTabTag = if (tab.position == 1) "comentarios" else "recetas"
+                mostrarPestana(currentTabTag)
+            }
 
-        val tabSpec1 = tabHost.newTabSpec("recetas")
-        tabSpec1.setContent(R.id.Recetas)
-        tabSpec1.setIndicator("Recetas")
-        tabHost.addTab(tabSpec1)
+            override fun onTabUnselected(tab: TabLayout.Tab) {}
+            override fun onTabReselected(tab: TabLayout.Tab) {}
+        })
 
-        val tabSpec2 = tabHost.newTabSpec("comentarios")
-        tabSpec2.setContent(R.id.Comentarios)
-        tabSpec2.setIndicator("Comentarios")
-        tabHost.addTab(tabSpec2)
+        seleccionarTab(currentTabTag)
+    }
 
-        tabHost.setOnTabChangedListener { tabId ->
-            currentTabTag = tabId
-        }
+    private fun seleccionarTab(tag: String) {
+        val indice = if (tag == "comentarios") 1 else 0
+        binding.tabsCuenta.getTabAt(indice)?.select()
+        mostrarPestana(tag)
+    }
 
-        tabHost.setCurrentTabByTag(currentTabTag)
+    private fun mostrarPestana(tag: String) {
+        val verComentarios = tag == "comentarios"
+        binding.contenedorMisRecetas.visibility = if (verComentarios) View.GONE else View.VISIBLE
+        binding.contenedorMisComentarios.visibility = if (verComentarios) View.VISIBLE else View.GONE
     }
 
     fun actualizoCurrentTabTag(nuevoTag: String) {

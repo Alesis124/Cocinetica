@@ -64,12 +64,14 @@ class InicioFragment : Fragment() {
             if (!::recetaAdapter.isInitialized) return@observe
 
             if (enGrid) {
-                binding.btnGrid.setImageResource(R.drawable.menu)
+                binding.btnGrid.setImageResource(R.drawable.ic_view_list)
+                binding.btnGrid.contentDescription = getString(R.string.cambiar_a_lista)
                 val orientation = resources.configuration.orientation
-                val spanCount = if (orientation == Configuration.ORIENTATION_LANDSCAPE) 6 else 3
+                val spanCount = if (orientation == Configuration.ORIENTATION_LANDSCAPE) 4 else 2
                 binding.recyclerViewRecetas.layoutManager = GridLayoutManager(requireContext(), spanCount)
             } else {
-                binding.btnGrid.setImageResource(android.R.drawable.ic_dialog_dialer)
+                binding.btnGrid.setImageResource(R.drawable.ic_view_grid)
+                binding.btnGrid.contentDescription = getString(R.string.cambiar_a_cuadricula)
                 binding.recyclerViewRecetas.layoutManager = LinearLayoutManager(requireContext())
             }
             recetaAdapter.cambiarVista(enGrid)
@@ -80,13 +82,15 @@ class InicioFragment : Fragment() {
     private fun actualizarLayoutSegunVista() {
         val enGrid = viewModel.enVistaGrid.value ?: false
         val orientation = resources.configuration.orientation
-        val spanCount = if (orientation == Configuration.ORIENTATION_LANDSCAPE) 6 else 3
+        val spanCount = if (orientation == Configuration.ORIENTATION_LANDSCAPE) 4 else 2
 
         if (enGrid) {
-            binding.btnGrid.setImageResource(R.drawable.menu)
+            binding.btnGrid.setImageResource(R.drawable.ic_view_list)
+            binding.btnGrid.contentDescription = getString(R.string.cambiar_a_lista)
             binding.recyclerViewRecetas.layoutManager = GridLayoutManager(requireContext(), spanCount)
         } else {
-            binding.btnGrid.setImageResource(android.R.drawable.ic_dialog_dialer)
+            binding.btnGrid.setImageResource(R.drawable.ic_view_grid)
+            binding.btnGrid.contentDescription = getString(R.string.cambiar_a_cuadricula)
             binding.recyclerViewRecetas.layoutManager = LinearLayoutManager(requireContext())
         }
 

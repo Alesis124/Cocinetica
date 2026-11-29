@@ -2,15 +2,43 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <!-- Culinary Material 3 Palette -->
-    <color name="colorPrimary">#D84315</color>
-    <color name="colorPrimaryVariant">#BF360C</color>
+
+    <!-- Marca: terracota (primario) + salvia/hierba (terciario) -->
+    <color name="colorPrimary">#B03A0E</color>
+    <color name="colorPrimaryVariant">#8A2A06</color>
     <color name="colorOnPrimary">#FFFFFF</color>
-    <color name="colorSecondary">#2E7D32</color>
-    <color name="colorSecondaryVariant">#1B5E20</color>
+    <color name="colorPrimaryContainer">#FFDBD0</color>
+    <color name="colorOnPrimaryContainer">#3B0900</color>
+
+    <color name="colorSecondary">#77574D</color>
+    <color name="colorSecondaryVariant">#5C4037</color>
     <color name="colorOnSecondary">#FFFFFF</color>
-    <color name="colorBackground">#F8F9FA</color>
-    <color name="colorSurface">#FFFFFF</color>
-    <color name="colorOnSurface">#212121</color>
-    <color name="colorOutline">#E0E0E0</color>
+    <color name="colorSecondaryContainer">#FFDBD0</color>
+    <color name="colorOnSecondaryContainer">#2C150F</color>
+
+    <color name="colorTertiary">#3B6A24</color>
+    <color name="colorOnTertiary">#FFFFFF</color>
+    <color name="colorTertiaryContainer">#C0F0A6</color>
+    <color name="colorOnTertiaryContainer">#0A2000</color>
+
+    <!-- Superficies (crema cálida, no blanco hospital) -->
+    <color name="colorBackground">#FFF8F5</color>
+    <color name="colorSurface">#FFF8F5</color>
+    <color name="colorOnSurface">#231917</color>
+    <color name="colorSurfaceVariant">#F5DED5</color>
+    <color name="colorOnSurfaceVariant">#53433E</color>
+    <color name="colorOutline">#85736D</color>
+    <color name="colorOutlineVariant">#E4D2CB</color>
+    <color name="card_surface">#FFFFFF</color>
+
+    <color name="colorError">#BA1A1A</color>
+    <color name="colorOnError">#FFFFFF</color>
+    <color name="colorErrorContainer">#FFDAD6</color>
+    <color name="colorOnErrorContainer">#410002</color>
+
+    <!-- Detalles -->
+    <color name="star">#F2A900</color>
+    <color name="star_empty">#D8C2BA</color>
+    <color name="chip_bg">#F5DED5</color>
+    <color name="chip_text">#231917</color>
 </resources>

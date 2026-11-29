@@ -8,322 +8,282 @@
     android:fillViewport="true"
     tools:context=".vista.VerRecetaFragment">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:orientation="vertical">
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardRecipeHeader"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="3dp"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:strokeColor="?attr/colorOutline"
-            app:strokeWidth="1dp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+        <!-- Foto grande con el botón de volver encima -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="260dp">
 
-            <LinearLayout
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imagenReceta"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp">
-
-                    <ImageView
-                        android:id="@+id/imagenReceta"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="Imagen receta"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/platosinimagen2"
-                        tools:src="@tools:sample/avatars" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="16dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/txtNombreReceta"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Nombre de la Receta"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/descripcionReceta"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Hecho por Autor"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="14sp" />
-
-                    <RatingBar
-                        android:id="@+id/ratingBar"
-                        style="?android:attr/ratingBarStyleSmall"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:numStars="5"
-                        android:rating="0"
-                        android:stepSize="1.0"
-                        android:isIndicator="true" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardDetails"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:strokeColor="?attr/colorOutline"
-            app:strokeWidth="1dp"
-            app:layout_constraintTop_toBottomOf="@+id/cardRecipeHeader"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:id="@+id/tituloTiempo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_clock"
-                    android:drawablePadding="8dp"
-                    android:drawableTint="?attr/colorPrimary"
-                    android:gravity="center_vertical"
-                    android:text="Tiempo de preparación"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tiempotxt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginStart="32dp"
-                    android:text="30 minutos"
-                    android:textSize="14sp"
-                    android:textColor="?attr/colorOnSurface" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="12dp"
-                    android:background="?attr/colorOutline" />
-
-                <TextView
-                    android:id="@+id/tituloIngredientes"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_restaurant"
-                    android:drawablePadding="8dp"
-                    android:drawableTint="?attr/colorPrimary"
-                    android:gravity="center_vertical"
-                    android:text="Ingredientes"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/reciclerIngrdientes"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:nestedScrollingEnabled="false" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="12dp"
-                    android:background="?attr/colorOutline" />
-
-                <TextView
-                    android:id="@+id/tituloPasos"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_list_bullet"
-                    android:drawablePadding="8dp"
-                    android:drawableTint="?attr/colorPrimary"
-                    android:gravity="center_vertical"
-                    android:text="Pasos de preparación"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/reciclerPasos"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:nestedScrollingEnabled="false" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-        <LinearLayout
-            android:id="@+id/layoutActionButtons"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal"
-            app:layout_constraintTop_toBottomOf="@+id/cardDetails"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+                android:layout_height="match_parent"
+                android:contentDescription="@string/imagen_receta"
+                android:scaleType="centerCrop"
+                android:src="@drawable/platosinimagen2"
+                tools:src="@tools:sample/backgrounds/scenic" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVolver"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="50dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:text="Volver"
-                app:cornerRadius="12dp" />
+                style="@style/Widget.Cocinetica.IconButton.Tonal"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="top|start"
+                android:layout_margin="12dp"
+                android:contentDescription="@string/volver"
+                app:icon="@drawable/ic_arrow_back" />
+        </FrameLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGuardar"
-                android:layout_width="0dp"
-                android:layout_height="50dp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:text="Guardar Receta"
-                app:cornerRadius="12dp" />
-        </LinearLayout>
-
-
+        <!-- Hoja de contenido que se solapa con la foto -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardValoracion"
-            android:layout_width="0dp"
+            android:id="@+id/cardRecipeHeader"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:strokeColor="?attr/colorOutline"
-            app:strokeWidth="1dp"
-            app:layout_constraintTop_toBottomOf="@+id/layoutActionButtons"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            android:layout_marginTop="-28dp"
+            app:cardBackgroundColor="@color/colorBackground"
+            app:cardElevation="0dp"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Cocinetica.Sheet"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingTop="24dp"
+                android:paddingBottom="32dp">
 
                 <TextView
-                    android:id="@+id/tituloValorar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_star_filled"
-                    android:drawablePadding="8dp"
-                    android:drawableTint="?attr/colorPrimary"
-                    android:gravity="center_vertical"
-                    android:text="Valora esta receta"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <RatingBar
-                    android:id="@+id/ratingBarUsuario"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:numStars="5"
-                    android:stepSize="1" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnValorar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="8dp"
-                    android:text="Enviar valoración"
-                    app:cornerRadius="10dp" />
-
-                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/txtNombreReceta"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:hint="Escribe tu comentario...">
+                    android:accessibilityHeading="true"
+                    android:text="@string/nombre_receta_placeholder"
+                    android:textAppearance="@style/TextAppearance.Cocinetica.Headline"
+                    tools:targetApi="p" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editTextComentario"
+                <TextView
+                    android:id="@+id/descripcionReceta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/autor_placeholder"
+                    android:textAppearance="@style/TextAppearance.Cocinetica.Caption"
+                    android:textSize="15sp" />
+
+                <RatingBar
+                    android:id="@+id/ratingBar"
+                    style="@style/Widget.Cocinetica.RatingBar.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:isIndicator="true"
+                    android:numStars="5"
+                    android:rating="0"
+                    android:stepSize="1.0" />
+
+                <!-- Tiempo de preparación -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_info_tiempo"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_clock"
+                        app:tint="?attr/colorOnTertiaryContainer" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tituloTiempo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tiempo_preparacion"
+                            android:textColor="?attr/colorOnTertiaryContainer"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tiempotxt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tiempo_placeholder"
+                            android:textColor="?attr/colorOnTertiaryContainer"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Ingredientes y pasos -->
+                <LinearLayout
+                    android:id="@+id/cardDetails"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tituloIngredientes"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:accessibilityHeading="true"
+                        android:drawableStart="@drawable/ic_restaurant"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="?attr/colorPrimary"
+                        android:gravity="center_vertical"
+                        android:text="@string/ingredientes"
+                        android:textAppearance="@style/TextAppearance.Cocinetica.Section"
+                        tools:targetApi="p" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/reciclerIngrdientes"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textMultiLine"
-                        android:maxLines="4"
-                        android:minLines="2" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_marginTop="8dp"
+                        android:nestedScrollingEnabled="false" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnEnviarComentario"
+                    <TextView
+                        android:id="@+id/tituloPasos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:accessibilityHeading="true"
+                        android:drawableStart="@drawable/ic_list_bullet"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="?attr/colorPrimary"
+                        android:gravity="center_vertical"
+                        android:text="@string/pasos_preparacion"
+                        android:textAppearance="@style/TextAppearance.Cocinetica.Section"
+                        tools:targetApi="p" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/reciclerPasos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:nestedScrollingEnabled="false" />
+                </LinearLayout>
+
+                <!-- Guardar -->
+                <LinearLayout
+                    android:id="@+id/layoutActionButtons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGuardar"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:text="@string/guardar_receta"
+                        android:textSize="16sp"
+                        app:icon="@drawable/ic_bookmark_outline" />
+                </LinearLayout>
+
+                <!-- Valoración y comentario -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardValoracion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/tituloValorar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:text="@string/valora_receta"
+                            android:textAppearance="@style/TextAppearance.Cocinetica.Section"
+                            tools:targetApi="p" />
+
+                        <RatingBar
+                            android:id="@+id/ratingBarUsuario"
+                            style="@style/Widget.Cocinetica.RatingBar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:numStars="5"
+                            android:stepSize="1" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnValorar"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:minHeight="48dp"
+                            android:text="@string/enviar_valoracion" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:hint="@string/hint_comentario">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editTextComentario"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textMultiLine|textCapSentences"
+                                android:maxLines="4"
+                                android:minLines="2" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEnviarComentario"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            android:layout_marginTop="12dp"
+                            android:minHeight="48dp"
+                            android:text="@string/publicar_comentario" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/tituloComentarios"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:layout_gravity="end"
-                    android:layout_marginTop="12dp"
-                    android:text="Publicar comentario"
-                    app:cornerRadius="10dp" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:accessibilityHeading="true"
+                    android:drawableStart="@drawable/ic_chat"
+                    android:drawablePadding="10dp"
+                    android:drawableTint="?attr/colorPrimary"
+                    android:gravity="center_vertical"
+                    android:text="@string/comentarios_comunidad"
+                    android:textAppearance="@style/TextAppearance.Cocinetica.Section"
+                    tools:targetApi="p" />
 
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerComentarios"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:nestedScrollingEnabled="false" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-
-        <TextView
-            android:id="@+id/tituloComentarios"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:drawableStart="@drawable/ic_chat"
-            android:drawablePadding="8dp"
-            android:drawableTint="?attr/colorPrimary"
-            android:gravity="center_vertical"
-            android:text="Comentarios de la comunidad"
-            android:textColor="?attr/colorPrimary"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            app:layout_constraintTop_toBottomOf="@+id/cardValoracion"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerComentarios"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="32dp"
-            android:nestedScrollingEnabled="false"
-            app:layout_constraintTop_toBottomOf="@+id/tituloComentarios"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
+    </LinearLayout>
 </ScrollView>

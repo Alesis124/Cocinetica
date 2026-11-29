@@ -2,18 +2,18 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_home"
-        android:icon="@drawable/house"
-        android:title="Inicio" />
+        android:icon="@drawable/ic_nav_home"
+        android:title="@string/menu_inicio" />
     <item
         android:id="@+id/nav_search"
-        android:icon="@drawable/lupa"
-        android:title="Buscar" />
+        android:icon="@drawable/ic_nav_search"
+        android:title="@string/menu_buscar" />
     <item
         android:id="@+id/nav_book"
-        android:icon="@drawable/guardados"
-        android:title="Guardados" />
+        android:icon="@drawable/ic_nav_bookmark"
+        android:title="@string/menu_guardados" />
     <item
         android:id="@+id/nav_profile"
-        android:icon="@drawable/cuenta"
-        android:title="Mi Cuenta" />
+        android:icon="@drawable/ic_nav_person"
+        android:title="@string/menu_cuenta" />
 </menu>

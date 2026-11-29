@@ -121,8 +121,8 @@ class BusquedaFragment : Fragment() {
             val texto = TextView(requireContext()).apply {
                 text = "Realiza tu primera búsqueda"
                 textSize = 14f
-                setPadding(16, 16, 16, 16)
-                setTextColor(resources.getColor(android.R.color.darker_gray, null))
+                setPadding((8 * resources.displayMetrics.density).toInt(), (16 * resources.displayMetrics.density).toInt(), (8 * resources.displayMetrics.density).toInt(), (16 * resources.displayMetrics.density).toInt())
+                setTextColor(resources.getColor(R.color.colorOnSurfaceVariant, null))
             }
             contenedor.addView(texto)
             return
@@ -132,7 +132,7 @@ class BusquedaFragment : Fragment() {
             val fila = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(24, 16, 24, 16)
+                setPadding((16 * resources.displayMetrics.density).toInt(), (4 * resources.displayMetrics.density).toInt(), (4 * resources.displayMetrics.density).toInt(), (4 * resources.displayMetrics.density).toInt())
                 setBackgroundResource(R.drawable.bg_historial_chip)
                 val params = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -140,13 +140,15 @@ class BusquedaFragment : Fragment() {
                 )
                 params.setMargins(0, 8, 0, 8)
                 layoutParams = params
-                elevation = 4f
+                elevation = 0f
             }
 
             val texto = TextView(requireContext()).apply {
                 text = item
                 textSize = 16f
-                setTextColor(resources.getColor(android.R.color.black, null))
+                gravity = Gravity.CENTER_VERTICAL
+                minHeight = (48 * resources.displayMetrics.density).toInt()
+                setTextColor(resources.getColor(R.color.chip_text, null))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 setOnClickListener {
                     binding.etBusqueda.setText(item)
@@ -157,8 +159,11 @@ class BusquedaFragment : Fragment() {
             val botonEliminar = TextView(requireContext()).apply {
                 text = "✕"
                 textSize = 18f
-                setPadding(16, 0, 0, 0)
-                setTextColor(resources.getColor(android.R.color.holo_red_dark, null))
+                gravity = Gravity.CENTER
+                minWidth = (48 * resources.displayMetrics.density).toInt()
+                minHeight = (48 * resources.displayMetrics.density).toInt()
+                contentDescription = getString(R.string.eliminar_busqueda, item)
+                setTextColor(resources.getColor(R.color.colorError, null))
                 setOnClickListener {
                     eliminarBusqueda(item)
                 }
