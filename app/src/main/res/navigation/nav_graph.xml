@@ -374,6 +374,10 @@
             android:name="cuenta"
             app:argType="boolean"
             android:defaultValue="false"/>
+        <argument
+            android:name="idReceta"
+            app:argType="integer"
+            android:defaultValue="-1"/>
     </fragment>
 
     <fragment

@@ -11,5 +11,7 @@ data class Receta(
     val valoracion: String,
     val imagen: String,
     val id_usuario: Int,
-    val usuario: String? = null
+    val usuario: String? = null,
+    val fecha_creacion: String? = null,
+    val etiquetas: String? = null
 ): Serializable

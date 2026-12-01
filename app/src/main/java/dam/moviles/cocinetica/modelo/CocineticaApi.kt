@@ -114,6 +114,9 @@ interface CocineticaApi {
     @POST("crud/actualizar.php")
     suspend fun actualizarValoracion(@Body body: RequestBody): Response<GenericResponse>
 
+    @POST("crud/actualizar.php")
+    suspend fun actualizarGenerico(@Body body: RequestBody): Response<GenericResponse>
+
     @POST("crud/insertar.php")
     suspend fun insertarGenerico(@Body body: RequestBody): Response<RecetaResponse>
 

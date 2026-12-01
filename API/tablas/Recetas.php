@@ -7,6 +7,7 @@ class Recetas {
     public $valoracion;
     public $imagen;
     public $id_usuario;
+    public $etiquetas;
     private $conn;
 
     public function __construct($db) {
@@ -54,12 +55,13 @@ class Recetas {
         $this->duracion = strip_tags($this->duracion);
         $this->valoracion = strip_tags($this->valoracion);
         $this->imagen = strip_tags($this->imagen);
+        $this->etiquetas = strip_tags($this->etiquetas ?? '');
 
         $stmt = $this->conn->prepare(
-            "INSERT INTO " . $this->tabla . " (nombre, duracion, valoracion, imagen, id_usuario) 
-            VALUES (?, ?, ?, ?, ?)"
+            "INSERT INTO " . $this->tabla . " (nombre, duracion, valoracion, imagen, id_usuario, etiquetas) 
+            VALUES (?, ?, ?, ?, ?, ?)"
         );
-        $stmt->bind_param("sidsi", $this->nombre, $this->duracion, $this->valoracion, $this->imagen, $this->id_usuario);
+        $stmt->bind_param("sidsis", $this->nombre, $this->duracion, $this->valoracion, $this->imagen, $this->id_usuario, $this->etiquetas);
         
         if ($stmt->execute()) {
             $this->id_receta = $this->conn->insert_id;
@@ -119,6 +121,11 @@ class Recetas {
         if (isset($this->imagen)) {
             $updates[] = "imagen = ?";
             $params[] = $this->imagen;
+            $types .= 's';
+        }
+        if (isset($this->etiquetas)) {
+            $updates[] = "etiquetas = ?";
+            $params[] = strip_tags($this->etiquetas);
             $types .= 's';
         }
 

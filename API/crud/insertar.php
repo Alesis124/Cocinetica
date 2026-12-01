@@ -63,6 +63,7 @@ switch ($datos->tabla) {
         $obj->valoracion = $datos->valoracion;
         $obj->imagen = $datos->imagen;
         $obj->id_usuario = $datos->id_usuario;
+        $obj->etiquetas = isset($datos->etiquetas) ? $datos->etiquetas : '';
         break;
     case 'Usuarios':
         $obj = new Usuarios($conex);

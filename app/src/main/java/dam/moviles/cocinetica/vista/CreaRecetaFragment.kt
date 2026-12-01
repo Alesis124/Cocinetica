@@ -26,8 +26,15 @@ import androidx.navigation.fragment.navArgs
 import dam.moviles.cocinetica.databinding.FragmentCreaRecetaBinding
 import dam.moviles.cocinetica.R
 import dam.moviles.cocinetica.modelo.Contiene
+import dam.moviles.cocinetica.modelo.Etiqueta
+import dam.moviles.cocinetica.modelo.IngredienteUI
+import dam.moviles.cocinetica.modelo.PasoUI
+import com.bumptech.glide.Glide
+import com.google.android.material.chip.Chip
 import dam.moviles.cocinetica.modelo.Receta
 import dam.moviles.cocinetica.viewModel.CreaRecetaViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -40,6 +47,10 @@ class CreaRecetaFragment : Fragment() {
     private lateinit var viewModel: CreaRecetaViewModel
     private val unidades = listOf("g", "kg", "ml", "l", "cucharada", "taza", "pieza")
     private val args: CreaRecetaFragmentArgs by navArgs()
+    private val modoEdicion get() = args.idReceta != -1
+
+    private fun listaUnidades(): List<String> =
+        (unidades + viewModel.unidadesDisponibles.map { it.medida }).distinct()
 
     // Registros para los resultados de actividad
     private val cameraLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
@@ -87,7 +98,7 @@ class CreaRecetaFragment : Fragment() {
         viewModel.cargarUsuarioDesdeFirebase()
 
         viewModel.usuario.observe(viewLifecycleOwner) { usuario ->
-            binding.buttonGuardar.isEnabled = (usuario != null)
+            binding.buttonGuardar.isEnabled = (usuario != null) && (!modoEdicion || viewModel.edicionCargada)
             if (usuario == null) {
                 Toast.makeText(requireContext(), "No hay usuario logueado", Toast.LENGTH_SHORT).show()
             }
@@ -105,9 +116,156 @@ class CreaRecetaFragment : Fragment() {
             renderPasos()
         }
 
+        configurarEtiquetas()
+        if (modoEdicion) {
+            binding.tituloCrearReceta.setText(R.string.editar_receta)
+            binding.buttonGuardar.setText(R.string.guardar_cambios)
+            cargarRecetaParaEditar()
+        }
+
         renderIngredientes()
         renderPasos()
         inicializarBotones()
+    }
+
+    // ------------------------------------------------------------------ etiquetas
+    private fun configurarEtiquetas() {
+        val grupo = binding.chipGroupEtiquetas
+        grupo.removeAllViews()
+        for (etiqueta in Etiqueta.values()) {
+            val chip = layoutInflater.inflate(R.layout.chip_etiqueta, grupo, false) as Chip
+            chip.setText(etiqueta.titulo)
+            chip.isChecked = viewModel.etiquetas.contains(etiqueta)
+            chip.setOnCheckedChangeListener { _, marcada ->
+                if (marcada) viewModel.etiquetas.add(etiqueta) else viewModel.etiquetas.remove(etiqueta)
+            }
+            grupo.addView(chip)
+        }
+    }
+
+    // ------------------------------------------------------------------ modo edición
+    private class DatosEdicion(
+        val receta: Receta,
+        val contiene: List<Contiene>,
+        val ingredientes: List<dam.moviles.cocinetica.modelo.Ingrediente>,
+        val unidades: List<dam.moviles.cocinetica.modelo.UM>,
+        val pasos: List<dam.moviles.cocinetica.modelo.Paso>
+    )
+
+    private fun formatoCantidad(valor: Double): String =
+        if (valor % 1.0 == 0.0) valor.toLong().toString() else valor.toString()
+
+    private fun cargarRecetaParaEditar() {
+        if (viewModel.edicionCargada) {
+            // Rotación de pantalla: los datos ya están en el ViewModel
+            mostrarImagenOriginal()
+            return
+        }
+        binding.buttonGuardar.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                val repo = viewModel.repository
+                val datos = coroutineScope {
+                    val r = async { repo.consultaRecetaPorId(args.idReceta) }
+                    val c = async { repo.obtenerContienePorReceta(args.idReceta) }
+                    val i = async { repo.obtenerIngredientes() }
+                    val u = async { repo.obtenerUM() }
+                    val p = async { repo.obtenerPasosPorReceta(args.idReceta) }
+                    DatosEdicion(r.await(), c.await(), i.await(), u.await(), p.await())
+                }
+
+                viewModel.ingredientesDisponibles = datos.ingredientes
+                viewModel.unidadesDisponibles = datos.unidades
+                viewModel.nombreEdicion = datos.receta.nombre
+                viewModel.duracionEdicion = datos.receta.duracion
+                viewModel.imagenOriginal = datos.receta.imagen
+                viewModel.contieneOriginal = datos.contiene
+                viewModel.pasosOriginales = datos.pasos
+
+                viewModel.ingredientes.clear()
+                viewModel.ingredientes.addAll(datos.contiene.map { c ->
+                    IngredienteUI(
+                        cantidad = formatoCantidad(c.cantidad),
+                        unidad = datos.unidades.firstOrNull { it.id_um == c.id_um }?.medida ?: "",
+                        nombre = datos.ingredientes.firstOrNull { it.id_ingrediente == c.id_ingrediente }?.nombre ?: ""
+                    )
+                })
+                viewModel.pasos.clear()
+                viewModel.pasos.addAll(datos.pasos.map { PasoUI(descripcion = it.texto, idPaso = it.id_paso) })
+                viewModel.etiquetas.clear()
+                viewModel.etiquetas.addAll(Etiqueta.desdeCsv(datos.receta.etiquetas))
+                viewModel.edicionCargada = true
+
+                binding.editTextNombre.setText(viewModel.nombreEdicion)
+                binding.editTextDuracion.setText(viewModel.duracionEdicion.toString())
+                configurarEtiquetas()
+                renderIngredientes()
+                renderPasos()
+                mostrarImagenOriginal()
+                binding.buttonGuardar.isEnabled = viewModel.usuario.value != null
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "No se pudo cargar la receta: ${e.message}", Toast.LENGTH_LONG).show()
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private fun mostrarImagenOriginal() {
+        val original = viewModel.imagenOriginal
+        if (original.isNullOrEmpty() || viewModel.imagenBase64.value != null) return
+        val bytes = try { Base64.decode(original, Base64.DEFAULT) } catch (e: Exception) { null } ?: return
+        Glide.with(this).load(bytes).centerCrop().into(binding.imageButton)
+    }
+
+    private fun guardarCambios() {
+        if (!viewModel.edicionCargada) return
+        val nombre = binding.editTextNombre.text.toString().trim()
+        val duracion = binding.editTextDuracion.text.toString().toIntOrNull() ?: 0
+
+        lifecycleScope.launch {
+            try {
+                val ingredientes = viewModel.ingredientes.map { ing ->
+                    val idIng = viewModel.repository.obtenerOInsertarIngrediente(ing.nombre)
+                    val idUM = viewModel.obtenerIdUMPorNombre(ing.unidad)
+                    val cantidad = ing.cantidad.replace(',', '.').toDoubleOrNull()
+                    if (idUM == null || cantidad == null) {
+                        throw IllegalArgumentException("Unidad o cantidad inválida para ingrediente '${ing.nombre}'")
+                    }
+                    Contiene(args.idReceta, idIng, idUM, cantidad)
+                }
+                val pasos = viewModel.pasos.filter { it.descripcion.isNotBlank() }
+
+                if (nombre.isBlank() || duracion <= 0 || ingredientes.isEmpty() || pasos.isEmpty()) {
+                    Toast.makeText(requireContext(), "Completa todos los campos correctamente", Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+
+                binding.buttonGuardar.isEnabled = false
+                val ok = viewModel.repository.actualizarRecetaCompleta(
+                    idReceta = args.idReceta,
+                    nombre = nombre,
+                    duracion = duracion,
+                    imagenBase64 = viewModel.imagenBase64.value,   // null = se conserva la actual
+                    etiquetas = Etiqueta.aCsv(viewModel.etiquetas),
+                    ingredientesAntes = viewModel.contieneOriginal,
+                    ingredientesNuevos = ingredientes,
+                    pasosAntes = viewModel.pasosOriginales,
+                    pasosNuevos = pasos.map { it.idPaso to it.descripcion.trim() }
+                )
+
+                if (ok) {
+                    Toast.makeText(requireContext(), R.string.cambios_guardados, Toast.LENGTH_SHORT).show()
+                    findNavController().popBackStack()
+                } else {
+                    binding.buttonGuardar.isEnabled = true
+                    Toast.makeText(requireContext(), R.string.error_guardar_cambios, Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                binding.buttonGuardar.isEnabled = true
+                Toast.makeText(requireContext(), "Error: ${e.message}", Toast.LENGTH_LONG).show()
+                e.printStackTrace()
+            }
+        }
     }
 
     private fun mostrarDialogoSeleccionImagen() {
@@ -172,7 +330,11 @@ class CreaRecetaFragment : Fragment() {
             inputStream?.close()
 
             // Redimensionar para optimización
-            val resizedBitmap = Bitmap.createScaledBitmap(bitmap, 800, 800, true)
+            val maxLado = 1024f
+            val escala = minOf(1f, maxLado / maxOf(bitmap.width, bitmap.height))
+            val resizedBitmap = if (escala < 1f) {
+                Bitmap.createScaledBitmap(bitmap, (bitmap.width * escala).toInt(), (bitmap.height * escala).toInt(), true)
+            } else bitmap
 
             // Mostrar la imagen
             binding.imageButton.setImageBitmap(resizedBitmap)
@@ -197,7 +359,9 @@ class CreaRecetaFragment : Fragment() {
 
     private fun inicializarBotones() {
         binding.buttonVolver.setOnClickListener {
-            if(args.tab == "nada" && !args.cuenta) {
+            if (modoEdicion) {
+                findNavController().popBackStack()
+            } else if(args.tab == "nada" && !args.cuenta) {
                 requireActivity().onBackPressed()
             } else {
                 val action = CreaRecetaFragmentDirections.actionCreaRecetaFragmentToCuentaFragment(args.tab)
@@ -207,6 +371,11 @@ class CreaRecetaFragment : Fragment() {
 
         binding.buttonGuardar.setOnClickListener {
             sincronizarDatosConViewModel()
+
+            if (modoEdicion) {
+                guardarCambios()
+                return@setOnClickListener
+            }
 
             lifecycleScope.launch {
                 val nombre = binding.editTextNombre.text.toString().trim()
@@ -220,14 +389,15 @@ class CreaRecetaFragment : Fragment() {
                     duracion = duracion,
                     valoracion = "0",
                     imagen = viewModel.imagenBase64.value ?: "",
-                    id_usuario = idUsuario
+                    id_usuario = idUsuario,
+                    etiquetas = Etiqueta.aCsv(viewModel.etiquetas)
                 )
 
                 try {
                     val ingredientesList = viewModel.ingredientes.map { ing ->
                         val idIng = viewModel.repository.obtenerOInsertarIngrediente(ing.nombre)
                         val idUM = viewModel.obtenerIdUMPorNombre(ing.unidad)
-                        val cantidad = ing.cantidad.toDoubleOrNull()
+                        val cantidad = ing.cantidad.replace(',', '.').toDoubleOrNull()
 
                         if (idUM == null || cantidad == null) {
                             throw IllegalArgumentException("Unidad o cantidad inválida para ingrediente '${ing.nombre}'")
@@ -289,20 +459,42 @@ class CreaRecetaFragment : Fragment() {
         }
     }
 
+    /** Cuánto suben o bajan los botones − / + según la unidad (50 g, 0,5 kg, 1 cucharada...). */
+    private fun pasoCantidad(unidad: String): Double = when (unidad) {
+        "g", "ml" -> 50.0
+        "kg", "l", "taza" -> 0.5
+        else -> 1.0
+    }
+
+    private fun cambiarCantidad(index: Int, campo: EditText, signo: Int) {
+        val actual = campo.text.toString().replace(',', '.').toDoubleOrNull() ?: 0.0
+        val nueva = (actual + signo * pasoCantidad(viewModel.ingredientes[index].unidad)).coerceAtLeast(0.0)
+        val texto = formatoCantidad(nueva)
+        campo.setText(texto)
+        viewModel.ingredientes[index].cantidad = texto
+    }
+
     private fun renderIngredientes() {
         binding.layoutIngredientes.removeAllViews()
+        val opciones = listaUnidades()
+        val nombresConocidos = viewModel.ingredientesDisponibles.map { it.nombre }
+
         viewModel.ingredientes.forEachIndexed { index, ingrediente ->
             val ingredienteView = layoutInflater.inflate(R.layout.item_ingrediente, binding.layoutIngredientes, false)
 
             val tvNumero = ingredienteView.findViewById<TextView>(R.id.textViewOrdenIngrediente)
             val etCantidad = ingredienteView.findViewById<EditText>(R.id.editTextCantidad)
-            val etNombre = ingredienteView.findViewById<EditText>(R.id.editTextNombreIngrediente)
-            val spinnerUnidad = ingredienteView.findViewById<Spinner>(R.id.spinnerUnidad)
+            val etNombre = ingredienteView.findViewById<AutoCompleteTextView>(R.id.editTextNombreIngrediente)
+            val menuUnidad = ingredienteView.findViewById<AutoCompleteTextView>(R.id.spinnerUnidad)
             val btnEliminar = ingredienteView.findViewById<ImageButton>(R.id.buttonEliminarIngrediente)
+            val btnMas = ingredienteView.findViewById<View>(R.id.btnMasCantidad)
+            val btnMenos = ingredienteView.findViewById<View>(R.id.btnMenosCantidad)
 
-            tvNumero.text = "${index + 1}."
+            tvNumero.text = "${index + 1}"
             etCantidad.setText(ingrediente.cantidad)
             etNombre.setText(ingrediente.nombre)
+            // Sugerencias de ingredientes que ya existen (evita duplicados como "Tomate" y "tomate")
+            etNombre.setAdapter(ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, nombresConocidos))
 
             etCantidad.setOnFocusChangeListener { _, hasFocus ->
                 if (!hasFocus) {
@@ -315,21 +507,21 @@ class CreaRecetaFragment : Fragment() {
                     viewModel.ingredientes[index].nombre = etNombre.text.toString()
                 }
             }
-
-            val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, unidades)
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-            spinnerUnidad.adapter = adapter
-
-            val pos = unidades.indexOf(ingrediente.unidad)
-            spinnerUnidad.setSelection(if (pos != -1) pos else 0)
-
-            spinnerUnidad.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
-                    viewModel.ingredientes[index].unidad = unidades[pos]
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>) {}
+            etNombre.setOnItemClickListener { _, _, _, _ ->
+                viewModel.ingredientes[index].nombre = etNombre.text.toString()
             }
+
+            // Unidad: desplegable moderno. Si no había ninguna, se parte de la primera de la lista.
+            val unidadActual = if (ingrediente.unidad in opciones) ingrediente.unidad else opciones.first()
+            viewModel.ingredientes[index].unidad = unidadActual
+            menuUnidad.setAdapter(ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, opciones))
+            menuUnidad.setText(unidadActual, false)
+            menuUnidad.setOnItemClickListener { _, _, pos, _ ->
+                viewModel.ingredientes[index].unidad = opciones[pos]
+            }
+
+            btnMas.setOnClickListener { cambiarCantidad(index, etCantidad, 1) }
+            btnMenos.setOnClickListener { cambiarCantidad(index, etCantidad, -1) }
 
             btnEliminar.setOnClickListener {
                 ocultarTecladoYQuitarFoco()
@@ -351,7 +543,7 @@ class CreaRecetaFragment : Fragment() {
             val etDescripcion = pasoView.findViewById<EditText>(R.id.etDescripcionPaso)
             val btnEliminar = pasoView.findViewById<ImageButton>(R.id.btnEliminarPaso)
 
-            tvNumeroPaso.text = "${index + 1}."
+            tvNumeroPaso.text = "${index + 1}"
             etDescripcion.setText(paso.descripcion)
 
             etDescripcion.setOnFocusChangeListener { _, hasFocus ->

@@ -96,4 +96,37 @@
     <string name="vacio_inicio_mensaje">Sube la primera con el botón +</string>
     <string name="vacio_guardados_titulo">Aún no has guardado nada</string>
     <string name="vacio_guardados_mensaje">Toca el marcador de una receta para tenerla siempre a mano</string>
+
+    <!-- Edición y etiquetas -->
+    <string name="editar_receta">Editar receta</string>
+    <string name="crear_receta_titulo">Crear nueva receta</string>
+    <string name="guardar_cambios">Guardar cambios</string>
+    <string name="cambios_guardados">Cambios guardados</string>
+    <string name="error_guardar_cambios">No se han podido guardar todos los cambios</string>
+    <string name="etiquetas">Etiquetas</string>
+    <string name="etiquetas_ayuda">Marca lo que cumple tu receta</string>
+    <string name="filtrar_etiquetas">Filtrar por etiqueta</string>
+    <string name="etiqueta_vegano">Vegano</string>
+    <string name="etiqueta_vegetariano">Vegetariano</string>
+    <string name="etiqueta_sin_gluten">Sin gluten</string>
+    <string name="etiqueta_sin_lactosa">Sin lactosa</string>
+    <string name="etiqueta_sin_pescado">Sin pescado</string>
+    <string name="vacio_filtro_titulo">Ninguna receta con esas etiquetas</string>
+    <string name="vacio_filtro_mensaje">Prueba a quitar algún filtro</string>
+
+    <!-- Formulario de receta -->
+    <string name="foto_receta_desc">Foto de la receta. Toca para añadir o cambiar la foto</string>
+    <string name="foto_receta_ayuda">Añade una foto de tu plato</string>
+    <string name="hint_nombre_receta">Nombre de la receta</string>
+    <string name="hint_duracion">Duración (minutos)</string>
+    <string name="hint_ingrediente">Ingrediente</string>
+    <string name="hint_cantidad">Cantidad</string>
+    <string name="hint_unidad">Unidad</string>
+    <string name="hint_paso">Describe este paso</string>
+    <string name="aumentar_cantidad">Aumentar cantidad</string>
+    <string name="reducir_cantidad">Reducir cantidad</string>
+    <string name="eliminar_ingrediente">Eliminar ingrediente</string>
+    <string name="eliminar_paso">Eliminar paso</string>
+    <string name="agregar_ingrediente">Añadir ingrediente</string>
+    <string name="agregar_paso">Añadir paso</string>
 </resources>

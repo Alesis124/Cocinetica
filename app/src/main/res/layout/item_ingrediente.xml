@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardElevation="3dp"
-    app:cardCornerRadius="12dp"
-    app:cardBackgroundColor="?android:colorBackground">
+    android:layout_marginTop="8dp"
+    android:layout_marginBottom="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,68 +12,109 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-
-        <TextView
-            android:id="@+id/textViewOrdenIngrediente"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Ingrediente 1"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:textColor="?android:textColorPrimary" />
-
-
+        <!-- Número + nombre (con sugerencias) + eliminar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <EditText
-                android:id="@+id/editTextCantidad"
+            <TextView
+                android:id="@+id/textViewOrdenIngrediente"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_paso_numero"
+                android:gravity="center"
+                android:text="1"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:hint="Cantidad"
-                android:inputType="numberDecimal"
-                android:textColor="?android:textColorPrimary"
-                android:background="@android:color/transparent" />
+                android:hint="@string/hint_ingrediente">
 
-            <Spinner
-                android:id="@+id/spinnerUnidad"
-                android:layout_width="0dp"
-                android:layout_weight="1.5"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" />
-        </LinearLayout>
-
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical">
-
-            <EditText
-                android:id="@+id/editTextNombreIngrediente"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:hint="Nombre del ingrediente"
-                android:inputType="textCapWords"
-                android:textColor="?android:textColorPrimary"
-                android:background="@android:color/transparent" />
+                <AutoCompleteTextView
+                    android:id="@+id/editTextNombreIngrediente"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:completionThreshold="1"
+                    android:inputType="textCapSentences"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <ImageButton
                 android:id="@+id/buttonEliminarIngrediente"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@android:drawable/ic_delete"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Eliminar ingrediente"
-                android:layout_marginStart="8dp" />
+                android:contentDescription="@string/eliminar_ingrediente"
+                android:src="@drawable/ic_delete"
+                app:tint="?attr/colorError" />
+        </LinearLayout>
+
+        <!-- Cantidad con botones − / + y unidad desplegable -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMenosCantidad"
+                style="@style/Widget.Cocinetica.IconButton.Tonal"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:backgroundTint="?attr/colorSecondaryContainer"
+                android:contentDescription="@string/reducir_cantidad"
+                app:icon="@drawable/ic_remove" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:hint="@string/hint_cantidad">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editTextCantidad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:inputType="numberDecimal"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMasCantidad"
+                style="@style/Widget.Cocinetica.IconButton.Tonal"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:backgroundTint="?attr/colorSecondaryContainer"
+                android:contentDescription="@string/aumentar_cantidad"
+                app:icon="@drawable/ic_add" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1.1"
+                android:hint="@string/hint_unidad">
+
+                <AutoCompleteTextView
+                    android:id="@+id/spinnerUnidad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

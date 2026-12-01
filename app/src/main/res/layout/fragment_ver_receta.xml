@@ -71,6 +71,13 @@
                     android:textAppearance="@style/TextAppearance.Cocinetica.Caption"
                     android:textSize="15sp" />
 
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupEtiquetasReceta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone" />
+
                 <RatingBar
                     android:id="@+id/ratingBar"
                     style="@style/Widget.Cocinetica.RatingBar.Small"
@@ -335,6 +342,20 @@
         android:layout_margin="12dp"
         android:contentDescription="@string/volver"
         app:icon="@drawable/ic_arrow_back"
+        app:strokeColor="@color/colorOutlineVariant"
+        app:strokeWidth="1dp" />
+
+    <!-- Editar: solo visible para el autor de la receta -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnEditar"
+        style="@style/Widget.Cocinetica.IconButton.Tonal"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="12dp"
+        android:contentDescription="@string/editar_receta"
+        android:visibility="gone"
+        app:icon="@drawable/ic_edit"
         app:strokeColor="@color/colorOutlineVariant"
         app:strokeWidth="1dp" />
 </FrameLayout>

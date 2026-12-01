@@ -4,10 +4,28 @@ ini_set('display_errors', 0);
 
 class Cocinetica
 {
-    private $host = 'mariadb'; //localhost
-    private $user = 'root';
-    private $password = "D9Qj6yGMdzEREcz";
-    private $database = "Cocinetica";
+    private $host;
+    private $user;
+    private $password;
+    private $database;
+
+    public function __construct()
+    {
+        $env = [];
+        $envPathRoot = __DIR__ . '/../.env';
+        $envPathLocal = __DIR__ . '/.env';
+
+        if (file_exists($envPathRoot)) {
+            $env = parse_ini_file($envPathRoot) ?: [];
+        } elseif (file_exists($envPathLocal)) {
+            $env = parse_ini_file($envPathLocal) ?: [];
+        }
+
+        $this->host = $env['DB_HOST'] ?? getenv('DB_HOST') ?: 'mariadb';
+        $this->user = $env['DB_USER'] ?? getenv('DB_USER') ?: 'root';
+        $this->password = $env['DB_PASS'] ?? getenv('DB_PASS') ?: '';
+        $this->database = $env['DB_NAME'] ?? getenv('DB_NAME') ?: 'Cocinetica';
+    }
 
     public function dameConexion()
     {

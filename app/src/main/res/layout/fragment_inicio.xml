@@ -97,6 +97,23 @@
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
 
+        <!-- Filtro por etiquetas (se pueden combinar) -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupEtiquetasFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/filtrar_etiquetas"
+                app:singleLine="true" />
+        </HorizontalScrollView>
+
         <!-- Lista + FAB (el FAB flota sobre la lista, por encima de la barra inferior) -->
         <FrameLayout
             android:layout_width="match_parent"
@@ -143,6 +160,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
+                    android:id="@+id/txtVacioTitulo"
                     android:text="@string/vacio_inicio_titulo"
                     android:textAlignment="center"
                     android:textAppearance="@style/TextAppearance.Cocinetica.Section" />
@@ -151,6 +169,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
+                    android:id="@+id/txtVacioMensaje"
                     android:text="@string/vacio_inicio_mensaje"
                     android:textAlignment="center"
                     android:textAppearance="@style/TextAppearance.Cocinetica.Caption" />

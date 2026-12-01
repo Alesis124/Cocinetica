@@ -206,29 +206,19 @@ class CocineticaRepository {
             val valoraciones = cocineticaApi.leerValoraciones("Valoraciones")
                 .filter { it.id_receta == idReceta }
 
-            if (valoraciones.isNotEmpty()) {
-                val media = valoraciones.map { it.valoracion }.average()
+            // Sin valoraciones la media es 0 (antes se dejaba el valor antiguo sin tocar)
+            val media = if (valoraciones.isNotEmpty()) valoraciones.map { it.valoracion }.average() else 0.0
 
-
-                val recetaOriginal = cocineticaApi.consultaReceta("Recetas", idReceta)
-
-
-                println("DEBUG - Imagen original: ${recetaOriginal.imagen?.take(10)}...")
-
-                val json = JSONObject().apply {
-                    put("tabla", "Recetas")
-                    put("id_receta", idReceta)
-                    put("valoracion", media)
-
-                }
-
-                val body = json.toString().toRequestBody("application/json".toMediaType())
-                val response = cocineticaApi.actualizarValoracion(body)
-
-                response.isSuccessful && response.body()?.error == null
-            } else {
-                true
+            val json = JSONObject().apply {
+                put("tabla", "Recetas")
+                put("id_receta", idReceta)
+                put("valoracion", media)
             }
+
+            val body = json.toString().toRequestBody("application/json".toMediaType())
+            val response = cocineticaApi.actualizarValoracion(body)
+
+            response.isSuccessful && response.body()?.error == null
         } catch (e: Exception) {
             e.printStackTrace()
             false
@@ -251,6 +241,7 @@ class CocineticaRepository {
             put("valoracion", recetaBase.valoracion)
             put("imagen", recetaBase.imagen)
             put("id_usuario", recetaBase.id_usuario)
+            put("etiquetas", recetaBase.etiquetas ?: "")
         }
         val body = recetaJson.toString().toRequestBody("application/json".toMediaType())
 
@@ -335,4 +326,121 @@ class CocineticaRepository {
 
 
 
+
+    // ---------------------------------------------------------------------------------
+    // EDICIÓN DE RECETAS (usa los endpoints que ya existen en tu API: actualizar/insertar/borrar)
+    // ---------------------------------------------------------------------------------
+
+    private fun cuerpoJson(json: JSONObject) =
+        json.toString().toRequestBody("application/json".toMediaType())
+
+    private suspend fun actualizarFila(json: JSONObject): Boolean {
+        val r = cocineticaApi.actualizarGenerico(cuerpoJson(json))
+        return r.isSuccessful && r.body()?.error == null
+    }
+
+    private suspend fun insertarFila(json: JSONObject): Boolean {
+        val r = cocineticaApi.insertarGenerico(cuerpoJson(json))
+        return r.isSuccessful && r.body()?.error == null
+    }
+
+    private suspend fun borrarFila(json: JSONObject): Boolean {
+        val r = cocineticaApi.eliminarReceta(cuerpoJson(json))
+        return r.isSuccessful && r.body()?.error == null
+    }
+
+    private fun jsonContiene(tabla: String, c: Contiene) = JSONObject().apply {
+        put("tabla", tabla)
+        put("id_receta", c.id_receta)
+        put("id_ingrediente", c.id_ingrediente)
+        put("id_um", c.id_um)
+        put("cantidad", c.cantidad)
+    }
+
+    /**
+     * Actualiza una receta y sus ingredientes y pasos comparando lo que había con lo que hay ahora.
+     * @param imagenBase64 null = no se toca la imagen
+     * @param pasosNuevos pares (idPaso, texto); idPaso = 0 significa paso nuevo
+     * @return true si todo se guardó bien
+     */
+    suspend fun actualizarRecetaCompleta(
+        idReceta: Int,
+        nombre: String,
+        duracion: Int,
+        imagenBase64: String?,
+        etiquetas: String,
+        ingredientesAntes: List<Contiene>,
+        ingredientesNuevos: List<Contiene>,
+        pasosAntes: List<Paso>,
+        pasosNuevos: List<Pair<Int, String>>
+    ): Boolean {
+        var todoOk = true
+
+        // 1) Datos de la receta
+        val receta = JSONObject().apply {
+            put("tabla", "Recetas")
+            put("id_receta", idReceta)
+            put("nombre", nombre)
+            put("duracion", duracion)
+            put("etiquetas", etiquetas)
+            if (!imagenBase64.isNullOrEmpty()) put("imagen", imagenBase64)
+        }
+        if (!actualizarFila(receta)) return false
+
+        // 2) Ingredientes. La clave de Contiene es (receta, ingrediente, unidad), así que se
+        //    trabaja ingrediente a ingrediente.
+        val antes = ingredientesAntes.groupBy { it.id_ingrediente }
+        val ahora = ingredientesNuevos.groupBy { it.id_ingrediente }
+        for (idIng in (antes.keys + ahora.keys)) {
+            val filasAntes = antes[idIng].orEmpty()
+            val filasAhora = ahora[idIng].orEmpty()
+            val igual = filasAntes.size == filasAhora.size &&
+                filasAntes.all { a -> filasAhora.any { b -> b.id_um == a.id_um && b.cantidad == a.cantidad } }
+            if (igual) continue
+
+            if (filasAntes.size == 1 && filasAhora.size == 1) {
+                // Caso habitual: cambió la cantidad o la unidad. Una sola sentencia, sin riesgo.
+                if (!actualizarFila(jsonContiene("Contiene", filasAhora[0]))) todoOk = false
+            } else {
+                if (filasAntes.isNotEmpty()) {
+                    val borrar = JSONObject().apply {
+                        put("tabla", "Contiene")
+                        put("id_receta", idReceta)
+                        put("id_ingrediente", idIng)
+                    }
+                    if (!borrarFila(borrar)) { todoOk = false; continue }
+                }
+                for (fila in filasAhora) {
+                    if (!insertarFila(jsonContiene("Contiene", fila))) todoOk = false
+                }
+            }
+        }
+
+        // 3) Pasos
+        val idsAhora = pasosNuevos.map { it.first }.toSet()
+        for ((idPaso, texto) in pasosNuevos) {
+            if (idPaso == 0) {
+                val nuevo = JSONObject().apply {
+                    put("tabla", "Pasos"); put("id_receta", idReceta); put("texto", texto)
+                }
+                if (!insertarFila(nuevo)) todoOk = false
+            } else {
+                val textoAntes = pasosAntes.firstOrNull { it.id_paso == idPaso }?.texto
+                if (textoAntes != texto) {
+                    val cambio = JSONObject().apply {
+                        put("tabla", "Pasos"); put("id_paso", idPaso)
+                        put("id_receta", idReceta); put("texto", texto)
+                    }
+                    if (!actualizarFila(cambio)) todoOk = false
+                }
+            }
+        }
+        for (paso in pasosAntes) {
+            if (paso.id_paso !in idsAhora) {
+                val borrar = JSONObject().apply { put("tabla", "Pasos"); put("id_paso", paso.id_paso) }
+                if (!borrarFila(borrar)) todoOk = false
+            }
+        }
+        return todoOk
+    }
 }

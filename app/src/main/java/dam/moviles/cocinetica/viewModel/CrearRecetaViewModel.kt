@@ -9,6 +9,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import dam.moviles.cocinetica.modelo.CocineticaRepository
+import dam.moviles.cocinetica.modelo.Contiene
+import dam.moviles.cocinetica.modelo.Etiqueta
+import dam.moviles.cocinetica.modelo.Paso
 import dam.moviles.cocinetica.modelo.Ingrediente
 import dam.moviles.cocinetica.modelo.IngredienteUI
 import dam.moviles.cocinetica.modelo.PasoUI
@@ -23,6 +26,17 @@ class CreaRecetaViewModel : ViewModel() {
 
     val ingredientes = mutableListOf<IngredienteUI>()
     val pasos = mutableListOf<PasoUI>()
+
+    // Etiquetas marcadas en el formulario
+    val etiquetas = mutableSetOf<Etiqueta>()
+
+    // Estado del modo edición (viven aquí para sobrevivir a una rotación de pantalla)
+    var edicionCargada = false
+    var nombreEdicion = ""
+    var duracionEdicion = 0
+    var imagenOriginal: String? = null
+    var contieneOriginal: List<Contiene> = emptyList()
+    var pasosOriginales: List<Paso> = emptyList()
 
     var ingredientesDisponibles: List<Ingrediente> = emptyList()
     var unidadesDisponibles: List<UM> = emptyList()

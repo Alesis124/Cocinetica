@@ -20,7 +20,11 @@ import com.google.firebase.auth.FirebaseAuth
 import dam.moviles.cocinetica.R
 import dam.moviles.cocinetica.databinding.FragmentInicioBinding
 import dam.moviles.cocinetica.modelo.CocineticaRepository
+import dam.moviles.cocinetica.modelo.Etiqueta
 import dam.moviles.cocinetica.modelo.Receta
+import dam.moviles.cocinetica.modelo.etiquetasSet
+import dam.moviles.cocinetica.modelo.fechaMillis
+import com.google.android.material.chip.Chip
 import dam.moviles.cocinetica.viewModel.InicioFragmenViewModel
 import dam.moviles.cocinetica.viewModel.InicioFragmenViewModelFactory
 import kotlinx.coroutines.launch
@@ -39,6 +43,7 @@ class InicioFragment : Fragment() {
     private var recetasOriginales: List<Receta> = emptyList()
     private var ordenActual = ORDEN_RECIENTES
     private var animarProximaCarga = true
+    private val etiquetasFiltro = mutableSetOf<Etiqueta>()
 
     companion object {
         private const val ORDEN_RECIENTES = 0
@@ -123,7 +128,7 @@ class InicioFragment : Fragment() {
                 recetasGuardadas.addAll(guardadas.map { it.id_receta })
 
                 recetasOriginales = repository.consultaTodasRecetas()
-                val recetas = ordenar(recetasOriginales)
+                val recetas = filtrarYOrdenar(recetasOriginales)
 
                 recetaAdapter = RecetaAdapter(
                     recetas.toMutableList(),
@@ -164,7 +169,7 @@ class InicioFragment : Fragment() {
                 recetaAdapter.idsNuevos = calcularNuevas(recetasOriginales)
                 binding.recyclerViewRecetas.adapter = recetaAdapter
                 actualizarLayoutSegunVista()
-                binding.layoutVacio.visibility = if (recetasOriginales.isEmpty()) View.VISIBLE else View.GONE
+                actualizarVacio(recetas)
                 if (animarProximaCarga) {
                     binding.recyclerViewRecetas.scheduleLayoutAnimation()
                     animarProximaCarga = false
@@ -179,27 +184,77 @@ class InicioFragment : Fragment() {
         }
     }
 
-    /** Destacadas = mejor valoradas. Recientes/antiguas = por orden de subida (id de receta). */
-    private fun ordenar(lista: List<Receta>): List<Receta> = when (ordenActual) {
-        ORDEN_DESTACADAS -> lista.sortedWith(
-            compareByDescending<Receta> { it.valoracion.toFloatOrNull() ?: 0f }
-                .thenByDescending { it.id_receta }
-        )
-        ORDEN_ANTIGUAS -> lista.sortedBy { it.id_receta }
-        else -> lista.sortedByDescending { it.id_receta }
+    /**
+     * Filtra por etiquetas (la receta debe tenerlas todas) y ordena.
+     * Destacadas = mejor valoradas. Recientes/antiguas = fecha de subida; las recetas
+     * antiguas sin fecha cuentan como las más viejas y se desempatan por id.
+     */
+    private fun filtrarYOrdenar(lista: List<Receta>): List<Receta> {
+        val filtradas = if (etiquetasFiltro.isEmpty()) lista
+        else lista.filter { it.etiquetasSet().containsAll(etiquetasFiltro) }
+
+        return when (ordenActual) {
+            ORDEN_DESTACADAS -> filtradas.sortedWith(
+                compareByDescending<Receta> { it.valoracion.toFloatOrNull() ?: 0f }
+                    .thenByDescending { it.id_receta }
+            )
+            ORDEN_ANTIGUAS -> filtradas.sortedWith(
+                compareBy<Receta> { it.fechaMillis() ?: Long.MIN_VALUE }.thenBy { it.id_receta }
+            )
+            else -> filtradas.sortedWith(
+                compareByDescending<Receta> { it.fechaMillis() ?: Long.MIN_VALUE }.thenByDescending { it.id_receta }
+            )
+        }
     }
 
-    /** Las últimas recetas subidas se marcan como NUEVA. */
-    private fun calcularNuevas(lista: List<Receta>): Set<Int> =
-        lista.map { it.id_receta }.sortedDescending().take(CUANTAS_NUEVAS).toSet()
+    /**
+     * NUEVA = subida en los últimos 7 días. Si el servidor todavía no envía fechas,
+     * se marcan las 3 últimas por id.
+     */
+    private fun calcularNuevas(lista: List<Receta>): Set<Int> {
+        val conFecha = lista.mapNotNull { r -> r.fechaMillis()?.let { r.id_receta to it } }
+        if (conFecha.isNotEmpty()) {
+            val limite = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
+            return conFecha.filter { it.second >= limite }.map { it.first }.toSet()
+        }
+        return lista.map { it.id_receta }.sortedDescending().take(CUANTAS_NUEVAS).toSet()
+    }
+
+    private fun actualizarVacio(mostradas: List<Receta>) {
+        val sinRecetas = recetasOriginales.isEmpty()
+        binding.layoutVacio.visibility = if (mostradas.isEmpty()) View.VISIBLE else View.GONE
+        binding.txtVacioTitulo.setText(if (sinRecetas) R.string.vacio_inicio_titulo else R.string.vacio_filtro_titulo)
+        binding.txtVacioMensaje.setText(if (sinRecetas) R.string.vacio_inicio_mensaje else R.string.vacio_filtro_mensaje)
+    }
+
+    private fun refrescarLista() {
+        if (!::recetaAdapter.isInitialized) return
+        val mostradas = filtrarYOrdenar(recetasOriginales)
+        recetaAdapter.actualizarRecetas(mostradas)
+        actualizarVacio(mostradas)
+        binding.recyclerViewRecetas.scrollToPosition(0)
+        binding.recyclerViewRecetas.scheduleLayoutAnimation()
+    }
+
+    private fun configurarFiltroEtiquetas() {
+        val grupo = binding.chipGroupEtiquetasFiltro
+        grupo.removeAllViews()
+        for (etiqueta in Etiqueta.values()) {
+            val chip = layoutInflater.inflate(R.layout.chip_etiqueta, grupo, false) as Chip
+            chip.setText(etiqueta.titulo)
+            chip.isChecked = etiquetasFiltro.contains(etiqueta)
+            chip.setOnCheckedChangeListener { _, marcada ->
+                if (marcada) etiquetasFiltro.add(etiqueta) else etiquetasFiltro.remove(etiqueta)
+                refrescarLista()
+            }
+            grupo.addView(chip)
+        }
+    }
 
     private fun cambiarOrden(nuevo: Int) {
         if (ordenActual == nuevo) return
         ordenActual = nuevo
-        if (!::recetaAdapter.isInitialized) return
-        recetaAdapter.actualizarRecetas(ordenar(recetasOriginales))
-        binding.recyclerViewRecetas.scrollToPosition(0)
-        binding.recyclerViewRecetas.scheduleLayoutAnimation()
+        refrescarLista()
     }
 
     private fun onGuardarClick(receta: Receta, estaGuardada: Boolean) {
@@ -228,6 +283,7 @@ class InicioFragment : Fragment() {
     }
 
     private fun inicializarBotones() {
+        configurarFiltroEtiquetas()
         binding.chipRecientes.setOnCheckedChangeListener { _, marcado -> if (marcado) cambiarOrden(ORDEN_RECIENTES) }
         binding.chipDestacadas.setOnCheckedChangeListener { _, marcado -> if (marcado) cambiarOrden(ORDEN_DESTACADAS) }
         binding.chipAntiguas.setOnCheckedChangeListener { _, marcado -> if (marcado) cambiarOrden(ORDEN_ANTIGUAS) }

@@ -70,6 +70,7 @@ switch ($datos->tabla) {
         if (isset($datos->imagen) && $datos->imagen !== null) {
             $obj->imagen = $datos->imagen;
         }
+        if (isset($datos->etiquetas)) $obj->etiquetas = $datos->etiquetas;
         break;
     case 'Usuarios':
         $obj = new Usuarios($conex);

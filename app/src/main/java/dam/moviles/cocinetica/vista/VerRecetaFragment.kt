@@ -9,6 +9,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.os.bundleOf
+import androidx.navigation.NavOptions
+import com.google.android.material.chip.Chip
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -44,6 +47,34 @@ class VerRecetaFragment : Fragment() {
         cargarDatos()
         configurarBotones()
         return binding.root
+    }
+
+    private fun mostrarEtiquetas(receta: Receta) {
+        val grupo = binding.chipGroupEtiquetasReceta
+        grupo.removeAllViews()
+        val etiquetas = receta.etiquetasSet()
+        for (etiqueta in etiquetas) {
+            val chip = layoutInflater.inflate(R.layout.chip_etiqueta_info, grupo, false) as Chip
+            chip.setText(etiqueta.titulo)
+            grupo.addView(chip)
+        }
+        grupo.visibility = if (etiquetas.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** El botón de editar solo aparece si la receta es tuya. */
+    private fun configurarEditar(receta: Receta) {
+        val esMia = receta.id_usuario == idUsuarioActual
+        binding.btnEditar.visibility = if (esMia) View.VISIBLE else View.GONE
+        if (!esMia) return
+        binding.btnEditar.setOnClickListener {
+            val opciones = NavOptions.Builder()
+                .setEnterAnim(R.anim.fade_in)
+                .setExitAnim(R.anim.fade_out)
+                .setPopEnterAnim(R.anim.fade_in)
+                .setPopExitAnim(R.anim.fade_out)
+                .build()
+            findNavController().navigate(R.id.creaRecetaFragment, bundleOf("idReceta" to idReceta), opciones)
+        }
     }
 
     private fun mostrarCargando(mostrar: Boolean) {
@@ -102,6 +133,8 @@ class VerRecetaFragment : Fragment() {
                 }
 
                 val receta = datos.receta
+                mostrarEtiquetas(receta)
+                configurarEditar(receta)
                 binding.txtNombreReceta.text = receta.nombre
                 binding.descripcionReceta.text = "Hecho por ${receta.usuario}"
                 binding.tiempotxt.text = "${receta.duracion} minutos"
@@ -283,7 +316,13 @@ class VerRecetaFragment : Fragment() {
                                 valoracionInt = nota
                             )
                             if (exito) {
-                                Toast.makeText(context, "Comentario y valoración enviados", Toast.LENGTH_SHORT).show()
+                                // La nota quedaba guardada pero la media de la receta nunca se recalculaba
+                                val mediaOk = repository.actualizarMediaValoracionDeReceta(idReceta)
+                                if (mediaOk) {
+                                    Toast.makeText(context, "Comentario y valoración enviados", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Toast.makeText(context, "Comentario enviado, pero no se pudo actualizar la media", Toast.LENGTH_SHORT).show()
+                                }
                             } else {
                                 Toast.makeText(context, "Comentario enviado, error al valorar", Toast.LENGTH_SHORT).show()
                             }
