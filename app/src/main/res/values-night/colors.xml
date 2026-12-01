@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#FFB59E</color>
+    <color name="colorPrimaryVariant">#FF8A65</color>
+    <color name="colorOnPrimary">#5E1600</color>
+    <color name="colorPrimaryContainer">#862200</color>
+    <color name="colorOnPrimaryContainer">#FFDBD0</color>
+
+    <color name="colorSecondary">#E7BDB1</color>
+    <color name="colorSecondaryVariant">#C9A196</color>
+    <color name="colorOnSecondary">#442A21</color>
+    <color name="colorSecondaryContainer">#5D4037</color>
+    <color name="colorOnSecondaryContainer">#FFDBD0</color>
+
+    <color name="colorTertiary">#A5D48C</color>
+    <color name="colorOnTertiary">#113800</color>
+    <color name="colorTertiaryContainer">#255110</color>
+    <color name="colorOnTertiaryContainer">#C0F0A6</color>
+
+    <color name="colorBackground">#1A1110</color>
+    <color name="colorSurface">#1A1110</color>
+    <color name="colorOnSurface">#EDE0DC</color>
+    <color name="colorSurfaceVariant">#53433E</color>
+    <color name="colorOnSurfaceVariant">#D8C2BA</color>
+    <color name="colorOutline">#A08C85</color>
+    <color name="colorOutlineVariant">#3E312D</color>
+    <color name="card_surface">#271D1A</color>
+
+    <color name="colorError">#FFB4AB</color>
+    <color name="colorOnError">#690005</color>
+    <color name="colorErrorContainer">#93000A</color>
+    <color name="colorOnErrorContainer">#FFDAD6</color>
+
+    <color name="star">#FFC84A</color>
+    <color name="star_empty">#5A4A44</color>
+    <color name="chip_bg">#3E312D</color>
+    <color name="chip_text">#EDE0DC</color>
+</resources>

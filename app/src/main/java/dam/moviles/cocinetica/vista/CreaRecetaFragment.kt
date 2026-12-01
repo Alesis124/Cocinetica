@@ -439,12 +439,13 @@ class CreaRecetaFragment : Fragment() {
             val ingredienteView = binding.layoutIngredientes.getChildAt(i)
             val etCantidad = ingredienteView.findViewById<EditText>(R.id.editTextCantidad)
             val etNombre = ingredienteView.findViewById<EditText>(R.id.editTextNombreIngrediente)
-            val spinnerUnidad = ingredienteView.findViewById<Spinner>(R.id.spinnerUnidad)
+            val menuUnidad = ingredienteView.findViewById<AutoCompleteTextView>(R.id.spinnerUnidad)
 
             if (i < viewModel.ingredientes.size) {
                 viewModel.ingredientes[i].cantidad = etCantidad.text.toString()
                 viewModel.ingredientes[i].nombre = etNombre.text.toString()
-                viewModel.ingredientes[i].unidad = spinnerUnidad.selectedItem.toString()
+                val unidadElegida = menuUnidad.text.toString()
+                if (unidadElegida.isNotBlank()) viewModel.ingredientes[i].unidad = unidadElegida
             }
         }
 
