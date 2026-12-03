@@ -1,6 +1,7 @@
 package dam.moviles.cocinetica.vista
 
 import android.graphics.Bitmap
+import android.graphics.Paint
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -43,6 +44,9 @@ class RecetaAdapter(
 
     /** ids de las recetas que se muestran con la insignia NUEVA */
     var idsNuevos: Set<Int> = emptySet()
+
+    /** Si se asigna, el nombre del autor es un enlace a su perfil */
+    var onAutorClick: ((Int) -> Unit)? = null
 
     fun actualizarRecetas(nuevasRecetas: List<Receta>) {
         this.recetas = nuevasRecetas.toMutableList()
@@ -119,12 +123,17 @@ class RecetaAdapter(
                 } catch (e: Exception) {
                     null
                 }
-                Glide.with(imagenReceta)
-                    .load(bytes)
-                    .centerCrop()
-                    .placeholder(R.drawable.sinimagenplato)
-                    .error(R.drawable.sinimagenplato)
-                    .into(imagenReceta)
+                if (bytes != null && bytes.size > 16) {
+                    Glide.with(imagenReceta)
+                        .load(bytes)
+                        .centerCrop()
+                        .placeholder(R.drawable.sinimagenplato)
+                        .error(R.drawable.sinimagenplato)
+                        .into(imagenReceta)
+                } else {
+                    Glide.with(imagenReceta).clear(imagenReceta)
+                    imagenReceta.setImageResource(R.drawable.sinimagenplato)
+                }
             } else {
                 Glide.with(imagenReceta).clear(imagenReceta)
                 imagenReceta.setImageResource(R.drawable.sinimagenplato)
@@ -204,6 +213,15 @@ class RecetaAdapter(
 
             txtTitulo.text = receta.nombre
             txtAutor.text = "Autor: ${receta.usuario ?: nombreAutor}"
+            val alPulsarAutor = onAutorClick
+            if (alPulsarAutor != null) {
+                txtAutor.paintFlags = txtAutor.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+                txtAutor.setOnClickListener { alPulsarAutor(receta.id_usuario) }
+            } else {
+                txtAutor.paintFlags = txtAutor.paintFlags and Paint.UNDERLINE_TEXT_FLAG.inv()
+                txtAutor.setOnClickListener(null)
+                txtAutor.isClickable = false
+            }
             ratingBar.rating = receta.valoracion.toFloat()
         }
 

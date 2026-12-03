@@ -79,6 +79,16 @@
                         android:textSize="16sp" />
                 </LinearLayout>
 
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/barraCarga"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:indeterminate="true"
+                    android:visibility="invisible"
+                    app:indicatorColor="?attr/colorPrimary"
+                    app:trackColor="?attr/colorSurfaceVariant" />
+
                 <!-- Historial -->
                 <LinearLayout
                     android:id="@+id/historialBusqueda"

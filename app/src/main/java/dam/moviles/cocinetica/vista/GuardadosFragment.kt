@@ -79,6 +79,8 @@ class GuardadosFragment : Fragment() {
     private fun cargarDatosGuardados() {
         val email = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: return
 
+        if (!binding.swipeRefreshGuardados.isRefreshing) binding.barraCarga.visibility = View.VISIBLE
+
         lifecycleScope.launch {
             try {
                 val usuario = repository.consultaUsuarioPorCorreo(email)
@@ -128,6 +130,7 @@ class GuardadosFragment : Fragment() {
 
                 )
 
+                recetaAdapter.onAutorClick = { idAutor -> abrirPerfilUsuario(idAutor) }
                 binding.recyclerViewGuardados.adapter = recetaAdapter
                 actualizarLayoutSegunVista()
                 binding.layoutVacio.visibility = if (recetas.isEmpty()) View.VISIBLE else View.GONE
@@ -138,6 +141,7 @@ class GuardadosFragment : Fragment() {
                 Toast.makeText(requireContext(), "Error al cargar recetas guardadas", Toast.LENGTH_LONG).show()
             } finally {
                 binding.swipeRefreshGuardados.isRefreshing = false
+                binding.barraCarga.visibility = View.INVISIBLE
             }
         }
     }

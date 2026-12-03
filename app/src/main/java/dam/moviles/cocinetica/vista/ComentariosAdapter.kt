@@ -18,7 +18,8 @@ class ComentariosAdapter(
     private val usuariosMap: Map<Int, String?>,
     private val idUsuarioActual: Int,
     private val onEliminarClick: (Comentario) -> Unit,
-    private val onIrClick: (Int) -> Unit
+    private val onIrClick: (Int) -> Unit,
+    private val onUsuarioClick: (Int) -> Unit = {}
 ) : RecyclerView.Adapter<ComentariosAdapter.ComentarioViewHolder>() {
 
     inner class ComentarioViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -55,6 +56,7 @@ class ComentariosAdapter(
 
         val nombreUsuario = usuariosMap[comentario.id_usuario] ?: "Anónimo"
         holder.tvUsuario.text = nombreUsuario
+        holder.tvUsuario.setOnClickListener { onUsuarioClick(comentario.id_usuario) }
 
         val nota = valoracionesMap[comentario.id_comentario]
         holder.tvValoracion.text = if (nota != null) {

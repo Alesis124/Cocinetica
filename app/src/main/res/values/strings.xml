@@ -129,4 +129,26 @@
     <string name="eliminar_paso">Eliminar paso</string>
     <string name="agregar_ingrediente">Añadir ingrediente</string>
     <string name="agregar_paso">Añadir paso</string>
+
+    <!-- Perfil de otras personas -->
+    <string name="perfil_titulo">Perfil</string>
+    <string name="perfil_sin_descripcion">Todavía no ha escrito una descripción</string>
+    <string name="perfil_sin_recetas">Todavía no ha subido recetas</string>
+    <string name="perfil_sin_comentarios">Todavía no ha escrito comentarios</string>
+    <string name="perfil_error">No se ha podido cargar el perfil</string>
+    <string name="borrar">Borrar</string>
+    <string name="ir_a_receta">Ir a la receta</string>
+    <string name="resultados_sin_etiquetas">Ninguna receta de la búsqueda tiene esas etiquetas</string>
+    <string name="etiquetas_no_guardadas">Los cambios se guardaron, pero el servidor NO ha guardado las etiquetas. Comprueba que los PHP nuevos están en el servidor y que existe la columna etiquetas.</string>
+    <plurals name="num_recetas">
+        <item quantity="one">%1$d receta</item>
+        <item quantity="other">%1$d recetas</item>
+    </plurals>
+    <plurals name="num_comentarios">
+        <item quantity="one">%1$d comentario</item>
+        <item quantity="other">%1$d comentarios</item>
+    </plurals>
+
+    <string name="tab_comentarios_perfil">Comentarios</string>
+    <string name="busqueda_error">No se ha podido buscar. Revisa tu conexión e inténtalo de nuevo.</string>
 </resources>

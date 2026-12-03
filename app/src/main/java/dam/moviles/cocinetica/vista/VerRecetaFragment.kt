@@ -137,6 +137,7 @@ class VerRecetaFragment : Fragment() {
                 configurarEditar(receta)
                 binding.txtNombreReceta.text = receta.nombre
                 binding.descripcionReceta.text = "Hecho por ${receta.usuario}"
+                binding.descripcionReceta.setOnClickListener { abrirPerfilUsuario(receta.id_usuario) }
                 binding.tiempotxt.text = "${receta.duracion} minutos"
                 binding.ratingBar.rating = receta.valoracion.toFloat()
 
@@ -209,6 +210,7 @@ class VerRecetaFragment : Fragment() {
                     onEliminarClick = { comentario ->
                         mostrarDialogoConfirmacionEliminar(comentario)
                     },
+                    onUsuarioClick = { idAutorComentario -> abrirPerfilUsuario(idAutorComentario) },
                     onIrClick = { idRecetaComentario ->
                         // Navegar a la receta del comentario si es diferente a la actual
                         if (idRecetaComentario != idReceta) {

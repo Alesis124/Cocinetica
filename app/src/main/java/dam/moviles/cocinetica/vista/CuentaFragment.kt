@@ -62,7 +62,7 @@ class CuentaFragment : Fragment() {
         actualizoCurrentTabTag(args.tabSelect)
         inicializarBotones()
         observarViewModel()
-        cuentaViewModel.cargarUsuarioYContenido()
+        iniciarCargaCuenta()
 
         return binding.root
     }
@@ -74,7 +74,7 @@ class CuentaFragment : Fragment() {
 
         if (shouldReloadOnResume) {
             cuentaViewModel.usuario.value?.let { usuario ->
-                cuentaViewModel.cargarUsuarioYContenido()
+                iniciarCargaCuenta()
                 cuentaViewModel.cargarMisRecetas(usuario.id_usuario)
             }
             shouldReloadOnResume = false
@@ -198,6 +198,13 @@ class CuentaFragment : Fragment() {
         seleccionarTab(currentTabTag)
     }
 
+    private fun iniciarCargaCuenta() {
+        binding.barraCarga.visibility = View.VISIBLE
+        // Red de seguridad: si la carga falla, la barra no se queda girando para siempre
+        binding.barraCarga.postDelayed({ binding.barraCarga.visibility = View.INVISIBLE }, 15000)
+        cuentaViewModel.cargarUsuarioYContenido()
+    }
+
     private fun configurarRefresco() {
         val refresco = binding.swipeRefreshCuenta
         refresco.setColorSchemeResources(R.color.colorPrimary)
@@ -210,7 +217,7 @@ class CuentaFragment : Fragment() {
         }
 
         refresco.setOnRefreshListener {
-            cuentaViewModel.cargarUsuarioYContenido()
+            iniciarCargaCuenta()
             // Red de seguridad: si la carga falla, el indicador no se queda colgado
             refresco.postDelayed({ refresco.isRefreshing = false }, 10000)
         }
@@ -218,6 +225,7 @@ class CuentaFragment : Fragment() {
         // La carga termina cuando llegan las valoraciones (último paso del ViewModel)
         cuentaViewModel.valoraciones.observe(viewLifecycleOwner) {
             refresco.isRefreshing = false
+            binding.barraCarga.visibility = View.INVISIBLE
             binding.misRecetas.scheduleLayoutAnimation()
         }
     }

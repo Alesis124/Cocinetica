@@ -19,7 +19,8 @@ class ComentarioUsuarioAdapter(
     private val valoracionesMap: Map<Int, Valoracion>,
     private val nombreUsuario: String,
     private val onEliminarClick: (Comentario) -> Unit,
-    private val onIrClick: (Int) -> Unit
+    private val onIrClick: (Int) -> Unit,
+    private val puedeEliminar: Boolean = true
 ) : RecyclerView.Adapter<ComentarioUsuarioAdapter.ViewHolder>() {
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -48,6 +49,7 @@ class ComentarioUsuarioAdapter(
         val notaTexto = valoracion?.valoracion ?: "Sin valorar"
         holder.tvValoracion.text = if (valoracion != null) "⭐ $notaTexto/5" else "⭐ Sin valorar"
 
+        holder.btnEliminar.visibility = if (puedeEliminar) View.VISIBLE else View.GONE
         holder.btnEliminar.setOnClickListener {
             onEliminarClick(comentario)
         }

@@ -206,12 +206,17 @@ class BusquedaFragment : Fragment() {
 
 
     private fun buscarYNavegar(texto: String) {
+        // Mientras se espera al servidor se ve una barra y el botón queda desactivado
+        binding.barraCarga.visibility = View.VISIBLE
+        binding.btnBuscar.isEnabled = false
+
         lifecycleScope.launch {
             try {
                 val recetas = repository.buscarRecetas(texto)
                 if (recetas.isNotEmpty()) {
                     guardarBusqueda(texto)
                     mostrarHistorial()
+                    CacheBusqueda.guardar(recetas)
                     val idsRecetas = recetas.map { it.id_receta }.toIntArray()
                     val action = BusquedaFragmentDirections
                         .actionBusquedaFragmentToResultadoBusquedaFragment(idsRecetas, args.tab)
@@ -221,6 +226,10 @@ class BusquedaFragment : Fragment() {
                 }
             } catch (e: Exception) {
                 Log.e("BusquedaFragment", "Error al buscar recetas: ${e.message}")
+                Toast.makeText(requireContext(), R.string.busqueda_error, Toast.LENGTH_LONG).show()
+            } finally {
+                binding.barraCarga.visibility = View.INVISIBLE
+                binding.btnBuscar.isEnabled = true
             }
         }
     }

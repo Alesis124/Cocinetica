@@ -491,4 +491,15 @@
         android:name="dam.moviles.cocinetica.vista.AyudaFragment"
         android:label="fragment_ayuda"
         tools:layout="@layout/fragment_ayuda"/>
+
+    <fragment
+        android:id="@+id/perfilUsuarioFragment"
+        android:name="dam.moviles.cocinetica.vista.PerfilUsuarioFragment"
+        android:label="fragment_perfil_usuario"
+        tools:layout="@layout/fragment_perfil_usuario">
+        <argument
+            android:name="idUsuario"
+            app:argType="integer"
+            android:defaultValue="-1"/>
+    </fragment>
 </navigation>

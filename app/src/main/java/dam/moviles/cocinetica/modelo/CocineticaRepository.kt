@@ -14,6 +14,12 @@ import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 
 class CocineticaRepository {
+    companion object {
+        private var cacheUsuario: Usuario? = null
+        private var cacheCorreo: String? = null
+        private var cacheMomento = 0L
+    }
+
     val cocineticaApi: CocineticaApi
 
     init {
@@ -74,6 +80,7 @@ class CocineticaRepository {
     }
 
     suspend fun actualizarUsuario(usuario: Usuario): Response<MensajeRespuesta> {
+        invalidarCacheUsuario()
         val request = UsuarioActualizarRequest(
             id_usuario = usuario.id_usuario,
             correo = usuario.correo,
@@ -81,7 +88,9 @@ class CocineticaRepository {
             descripcion = usuario.descripcion,
             imagen = usuario.imagen ?: ""
         )
-        return cocineticaApi.actualizarUsuario(request)
+        val respuesta = cocineticaApi.actualizarUsuario(request)
+        invalidarCacheUsuario()
+        return respuesta
     }
 
     suspend fun eliminarUsuario(idUsuario: Int): Response<MensajeRespuesta> {
@@ -92,7 +101,22 @@ class CocineticaRepository {
     suspend fun consultaTodasRecetas(): List<Receta> = cocineticaApi.consultaTodasRecetas()
 
     suspend fun consultaUsuarioPorCorreo(correo: String): Usuario {
-        return cocineticaApi.consultaUsuarioPorCorreo(correo = correo)
+        // Cada pantalla pedía el usuario conectado al servidor (2-5 s cada vez). Se guarda 2 minutos.
+        val guardado = cacheUsuario
+        if (guardado != null && cacheCorreo == correo &&
+            System.currentTimeMillis() - cacheMomento < 120_000
+        ) return guardado
+
+        val usuario = cocineticaApi.consultaUsuarioPorCorreo(correo = correo)
+        cacheCorreo = correo
+        cacheUsuario = usuario
+        cacheMomento = System.currentTimeMillis()
+        return usuario
+    }
+
+    fun invalidarCacheUsuario() {
+        cacheUsuario = null
+        cacheCorreo = null
     }
 
     suspend fun agregarRecetaGuardada(idUsuario: Int, idReceta: Int): Boolean {

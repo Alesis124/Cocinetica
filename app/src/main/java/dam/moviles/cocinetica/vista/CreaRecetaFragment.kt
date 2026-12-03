@@ -254,7 +254,15 @@ class CreaRecetaFragment : Fragment() {
                 )
 
                 if (ok) {
-                    Toast.makeText(requireContext(), R.string.cambios_guardados, Toast.LENGTH_SHORT).show()
+                    // Se vuelve a leer la receta para comprobar que el servidor guardó las etiquetas
+                    val guardada = try { viewModel.repository.consultaRecetaPorId(args.idReceta) } catch (e: Exception) { null }
+                    val sinGuardar = guardada != null &&
+                        Etiqueta.desdeCsv(guardada.etiquetas) != viewModel.etiquetas.toSet()
+                    if (sinGuardar) {
+                        Toast.makeText(requireContext(), R.string.etiquetas_no_guardadas, Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(requireContext(), R.string.cambios_guardados, Toast.LENGTH_SHORT).show()
+                    }
                     findNavController().popBackStack()
                 } else {
                     binding.buttonGuardar.isEnabled = true

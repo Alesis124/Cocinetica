@@ -15,6 +15,8 @@ import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import com.google.android.material.navigation.NavigationBarView
 import com.google.firebase.auth.FirebaseAuth
 import dam.moviles.cocinetica.R
@@ -118,16 +120,24 @@ class InicioFragment : Fragment() {
     private fun cargarDatosCompletos() {
         val email = FirebaseAuth.getInstance().currentUser?.email ?: return
 
+        if (!binding.swipeRefresh.isRefreshing) binding.barraCarga.visibility = View.VISIBLE
+
         lifecycleScope.launch {
             try {
-                val usuario = repository.consultaUsuarioPorCorreo(email)
+                // Antes: usuario -> guardadas -> recetas, una detrás de otra.
+                // Ahora el usuario y las recetas se piden a la vez, y las guardadas en cuanto hay usuario.
+                val (usuario, guardadas, todas) = coroutineScope {
+                    val u = async { repository.consultaUsuarioPorCorreo(email) }
+                    val r = async { repository.consultaTodasRecetas() }
+                    val g = async { repository.obtenerRecetasGuardadas(u.await().id_usuario) }
+                    Triple(u.await(), g.await(), r.await())
+                }
                 idUsuarioActual = usuario.id_usuario
 
-                val guardadas = repository.obtenerRecetasGuardadas(idUsuarioActual!!)
                 recetasGuardadas.clear()
                 recetasGuardadas.addAll(guardadas.map { it.id_receta })
 
-                recetasOriginales = repository.consultaTodasRecetas()
+                recetasOriginales = todas
                 val recetas = filtrarYOrdenar(recetasOriginales)
 
                 recetaAdapter = RecetaAdapter(
@@ -167,6 +177,7 @@ class InicioFragment : Fragment() {
                 )
 
                 recetaAdapter.idsNuevos = calcularNuevas(recetasOriginales)
+                recetaAdapter.onAutorClick = { idAutor -> abrirPerfilUsuario(idAutor) }
                 binding.recyclerViewRecetas.adapter = recetaAdapter
                 actualizarLayoutSegunVista()
                 actualizarVacio(recetas)
@@ -180,6 +191,7 @@ class InicioFragment : Fragment() {
                 Toast.makeText(requireContext(), "Error al cargar recetas", Toast.LENGTH_LONG).show()
             } finally {
                 binding.swipeRefresh.isRefreshing = false
+                binding.barraCarga.visibility = View.INVISIBLE
             }
         }
     }

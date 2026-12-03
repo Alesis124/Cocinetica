@@ -18,6 +18,15 @@ class Usuarios {
         return $stmt->get_result();
     }
 
+    // Leer un único usuario por su id (lo usa leer.php?tabla=Usuarios&id_usuario=N).
+    // Sin este método, esa llamada provocaba un error fatal de PHP.
+    function leerUno() {
+        $stmt = $this->conn->prepare("SELECT * FROM " . $this->tabla . " WHERE id_usuario = ?");
+        $stmt->bind_param("i", $this->id_usuario);
+        $stmt->execute();
+        return $stmt->get_result();
+    }
+
     function insertar() {
         $this->correo = trim(strip_tags($this->correo));
         $this->usuario = trim(strip_tags($this->usuario));

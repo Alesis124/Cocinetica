@@ -20,7 +20,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.firebase.auth.FirebaseAuth
+import dam.moviles.cocinetica.modelo.Etiqueta
 import dam.moviles.cocinetica.modelo.Receta
+import dam.moviles.cocinetica.modelo.etiquetasSet
+import com.google.android.material.chip.Chip
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 class ResultadoBusquedaFragment : Fragment() {
@@ -36,6 +42,8 @@ class ResultadoBusquedaFragment : Fragment() {
 
     // Variable para trackear si estamos en vista grid o lista
     private var enVistaGrid = false
+    private var resultadosOriginales: List<Receta> = emptyList()
+    private val etiquetasFiltro = mutableSetOf<Etiqueta>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -48,6 +56,7 @@ class ResultadoBusquedaFragment : Fragment() {
     }
 
     private fun inicializarBotones() {
+        configurarFiltroEtiquetas()
 
         val etBusquedaResultado = binding.root.findViewById<EditText>(R.id.etBusquedaResultado)
         val btnBuscarResultado = binding.root.findViewById<Button>(R.id.btnBuscarResultado)
@@ -117,24 +126,56 @@ class ResultadoBusquedaFragment : Fragment() {
     }
 
     private fun buscarYMostrarResultados(texto: String) {
+        binding.barraCarga.visibility = View.VISIBLE
+        binding.btnBuscarResultado.isEnabled = false
         lifecycleScope.launch {
             try {
                 val recetas = repository.buscarRecetas(texto)
                 if (recetas.isNotEmpty()) {
-                    // Actualizar lista de recetas en el adaptador
-                    recetaAdapter.recetas.clear()
-                    recetaAdapter.recetas.addAll(recetas)
-                    recetaAdapter.notifyDataSetChanged()
+                    resultadosOriginales = recetas
+                    refrescarResultados()
                     actualizarLayoutSegunVista()
                 } else {
                     Toast.makeText(requireContext(), "No se encontró ninguna receta con ese nombre", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 Log.e("ResultadoBusqueda", "Error al buscar recetas: ${e.message}")
+                Toast.makeText(requireContext(), R.string.busqueda_error, Toast.LENGTH_LONG).show()
+            } finally {
+                binding.barraCarga.visibility = View.INVISIBLE
+                binding.btnBuscarResultado.isEnabled = true
             }
         }
     }
 
+
+    private fun filtrarPorEtiquetas(lista: List<Receta>): List<Receta> =
+        if (etiquetasFiltro.isEmpty()) lista
+        else lista.filter { it.etiquetasSet().containsAll(etiquetasFiltro) }
+
+    private fun refrescarResultados() {
+        if (!::recetaAdapter.isInitialized) return
+        val mostradas = filtrarPorEtiquetas(resultadosOriginales)
+        recetaAdapter.actualizarRecetas(mostradas)
+        binding.txtSinResultados.visibility =
+            if (mostradas.isEmpty() && resultadosOriginales.isNotEmpty()) View.VISIBLE else View.GONE
+        binding.recyclerViewBusqueda.scheduleLayoutAnimation()
+    }
+
+    private fun configurarFiltroEtiquetas() {
+        val grupo = binding.chipGroupEtiquetasFiltro
+        grupo.removeAllViews()
+        for (etiqueta in Etiqueta.values()) {
+            val chip = layoutInflater.inflate(R.layout.chip_etiqueta, grupo, false) as Chip
+            chip.setText(etiqueta.titulo)
+            chip.isChecked = etiquetasFiltro.contains(etiqueta)
+            chip.setOnCheckedChangeListener { _, marcada ->
+                if (marcada) etiquetasFiltro.add(etiqueta) else etiquetasFiltro.remove(etiqueta)
+                refrescarResultados()
+            }
+            grupo.addView(chip)
+        }
+    }
 
     private fun actualizarLayoutSegunVista() {
         if (enVistaGrid) {
@@ -156,6 +197,8 @@ class ResultadoBusquedaFragment : Fragment() {
     private fun cargarDatosRecetas(idsRecetas: List<Int>) {
         val email = FirebaseAuth.getInstance().currentUser?.email ?: return
 
+        binding.barraCarga.visibility = View.VISIBLE
+
         lifecycleScope.launch {
             try {
                 val usuario = repository.consultaUsuarioPorCorreo(email)
@@ -165,10 +208,15 @@ class ResultadoBusquedaFragment : Fragment() {
                 recetasGuardadas.clear()
                 recetasGuardadas.addAll(guardadas.map { it.id_receta })
 
-                val recetasFiltradas = idsRecetas.map { id -> repository.consultaRecetaPorId(id) }
+                // Antes se pedían una a una; ahora todas a la vez
+                // Si vienen de una búsqueda reciente ya están en memoria: se evitan N peticiones
+                val recetasFiltradas = CacheBusqueda.obtener(idsRecetas) ?: coroutineScope {
+                    idsRecetas.map { id -> async { repository.consultaRecetaPorId(id) } }.awaitAll()
+                }
+                resultadosOriginales = recetasFiltradas
 
                 recetaAdapter = RecetaAdapter(
-                    recetasFiltradas.toMutableList(),
+                    filtrarPorEtiquetas(recetasFiltradas).toMutableList(),
                     enVistaGrid,
                     recetasGuardadas,
                     idUsuarioActual,
@@ -187,11 +235,15 @@ class ResultadoBusquedaFragment : Fragment() {
                 )
 
 
+                recetaAdapter.onAutorClick = { idAutor -> abrirPerfilUsuario(idAutor) }
                 binding.recyclerViewBusqueda.adapter = recetaAdapter
                 actualizarLayoutSegunVista()
 
             } catch (e: Exception) {
                 Log.e("ResultadoBusqueda", "Error cargando recetas: ${e.message}", e)
+                Toast.makeText(requireContext(), R.string.busqueda_error, Toast.LENGTH_LONG).show()
+            } finally {
+                binding.barraCarga.visibility = View.INVISIBLE
             }
         }
     }

@@ -38,6 +38,15 @@
             app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/barraCarga"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="invisible"
+        app:indicatorColor="?attr/colorPrimary"
+        app:trackColor="?attr/colorSurfaceVariant" />
+
     <!-- Perfil -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardProfile"
